@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dongdaemun Gift Hunt</title>
+<style>
+  :root { --bg:#fff8ec; --card:#fff; --ink:#3a2a18; --muted:#7a6650; --brand:#e07b00; --soft:#ffeccb; --line:#f0dcc0; --ok:#1f9d63; --oks:#dcf5e8; --bad:#d6453d; --bads:#fde3e1; --hl:#ffe08a; --teal:#1f4e5f; --tealsoft:#e4eff2; --red:#c0392b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic",Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  header { text-align:center; padding:20px 16px 4px; }
+  header h1 { margin:0; font-size:27px; color:var(--brand); }
+  header p { margin:4px 0 0; color:var(--muted); font-size:14px; }
+  main { max-width:860px; margin:0 auto; padding:10px 16px 24px; }
+  nav { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:10px 0 14px; }
+  nav button { border:2px solid var(--line); background:var(--card); color:var(--ink); padding:9px 15px; border-radius:999px; font-size:15px; cursor:pointer; font-weight:600; }
+  nav button.active { background:var(--brand); border-color:var(--brand); color:#fff; }
+  nav button.done::after { content:" \2713"; color:var(--ok); font-weight:800; }
+  nav button.active.done::after { color:#fff; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:14px; box-shadow:0 4px 14px rgba(224,123,0,.08); }
+  .goal { background:var(--soft); border-radius:12px; padding:9px 13px; font-size:14px; color:#7a4300; margin-bottom:12px; }
+  h2 { margin:0 0 4px; color:var(--brand); font-size:22px; }
+  h3 { margin:14px 0 4px; color:var(--teal); font-size:18px; }
+  .sub { color:var(--muted); margin:0 0 10px; font-size:15px; }
+  .muted { color:var(--muted); font-size:14px; }
+  .center { text-align:center; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:720px){ .grid2 { grid-template-columns:1fr; } }
+  .btn, .start-btn { border:none; background:var(--ink); color:#fff; padding:11px 20px; border-radius:999px; font-size:16px; cursor:pointer; font-weight:700; }
+  .btn.brand { background:var(--brand); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .small-btn { border:2px solid var(--line); background:#fff; color:var(--ink); padding:7px 13px; border-radius:999px; font-size:14px; cursor:pointer; font-weight:600; }
+  .start-btn { display:block; margin:14px auto; background:var(--brand); font-size:22px; padding:14px 44px; box-shadow:0 6px 16px rgba(224,123,0,.35); }
+  :focus-visible { outline:3px solid var(--brand); outline-offset:2px; }
+  [hidden] { display:none !important; }
+  .photo { width:100%; border-radius:12px; display:block; }
+  .prompts { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .prompts li { border-left:5px solid var(--brand); background:var(--soft); border-radius:8px; padding:8px 12px; font-weight:700; }
+  input[type=text], input[type=number], select, textarea { width:100%; font:inherit; font-size:16px; padding:9px 11px; border:2px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
+  textarea { resize:vertical; min-height:70px; }
+  .msg { margin-top:10px; padding:10px 14px; border-radius:10px; font-weight:700; }
+  .msg:empty { display:none; }
+  .msg.ok { background:var(--oks); color:var(--ok); } .msg.bad { background:var(--bads); color:var(--bad); } .msg.info { background:var(--tealsoft); color:var(--teal); }
+  .model { margin-top:10px; padding:10px 14px; border-radius:12px; background:var(--tealsoft); }
+  .model b { color:var(--teal); }
+  /* picture walk */
+  .pwq { border:2px solid var(--line); border-radius:14px; padding:12px; margin-top:10px; background:#fff; }
+  .pwq h3 { margin:0 0 8px; color:var(--teal); }
+  .pwans { min-height:44px; border:2px dashed var(--brand); border-radius:12px; padding:6px 8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; background:var(--soft); }
+  .pwans.ok { border-style:solid; border-color:var(--teal); }
+  .pwbank { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .tk { border:2px solid var(--brand); background:#fff; color:var(--ink); border-radius:10px; padding:6px 12px; font-size:17px; font-weight:700; cursor:pointer; }
+  .tk.used { opacity:.25; pointer-events:none; }
+  .pwans .tk { background:#fff; }
+  /* word pouches */
+  .pool { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; min-height:48px; padding:10px; border:2px dashed var(--line); border-radius:14px; background:#fff; margin-bottom:12px; }
+  .pouches { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  @media (max-width:640px){ .pouches { grid-template-columns:1fr; } }
+  .pouch { border:3px dashed var(--brand); background:var(--soft); border-radius:22px 22px 16px 16px; padding:10px; min-height:120px; text-align:center; transition:background .15s, transform .15s; }
+  .pouch .ph { font-size:34px; line-height:1; } .pouch b { display:block; color:var(--teal); font-size:18px; margin-bottom:6px; }
+  .pouch.over { background:#ffe3a8; transform:scale(1.03); }
+  .pouch.pick { border-style:solid; }
+  .pouch .in { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; min-height:34px; }
+  .wchip { border:2px solid var(--brand); background:#fff; border-radius:999px; padding:5px 14px; font-size:16px; font-weight:700; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .wchip.sel { background:var(--brand); color:#fff; }
+  .wchip.placed { border-color:var(--teal); cursor:pointer; touch-action:auto; }
+  .ghost { position:fixed; z-index:9999; pointer-events:none; opacity:.9; transform:translate(-50%,-50%) rotate(-4deg); box-shadow:0 6px 14px rgba(0,0,0,.25); }
+  /* word web */
+  .web { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  @media (max-width:640px){ .web { grid-template-columns:1fr; } }
+  .web > div { border:2px solid var(--brand); background:var(--soft); border-radius:14px; padding:10px; }
+  .web b { color:var(--teal); font-size:17px; display:block; text-align:center; }
+  .chipbox { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; min-height:30px; justify-content:center; }
+  .wd { border:1px solid var(--line); background:#fff; border-radius:999px; padding:3px 12px; font-size:14px; cursor:pointer; font-weight:600; }
+  .web input { padding:6px 10px; font-size:14px; }
+  .bmrow { display:grid; grid-template-columns:70px 1fr; gap:10px; align-items:center; border:2px solid var(--line); border-radius:14px; padding:8px; margin-top:8px; background:#fff; }
+  .bmrow.ok { border-color:var(--teal); background:#eef8f3; } .bmrow.bad { border-color:var(--red); }
+  .bmrow img { width:70px; height:70px; object-fit:cover; border-radius:10px; }
+  .bmrow .fr { font-weight:700; line-height:1.9; } .bmrow .fr b { color:var(--red); }
+  .bmslot { display:inline-flex; min-width:150px; min-height:34px; vertical-align:middle; border:2px dashed var(--brand); border-radius:10px; padding:2px 4px; background:var(--soft); align-items:center; justify-content:center; }
+  .bmslot.over { background:#ffe3a8; }
+  .bmpool { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding:10px; border:2px dashed var(--line); border-radius:14px; justify-content:center; min-height:50px; }
+  .bmtag { border:2px solid var(--brand); background:#fff; border-radius:10px; padding:5px 10px; font-weight:700; font-size:15px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .bmtag.used { opacity:.25; pointer-events:none; }
+  /* ranking */
+  .pc { cursor:default; }
+  .pc .cap { align-items:center; }
+  .tag { display:inline-flex; gap:6px; align-items:center; border:2px solid var(--brand); background:#fff; border-radius:12px; padding:5px 10px; font-weight:700; font-size:14px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; line-height:1.2; }
+  .tag b { color:var(--red); white-space:nowrap; }
+  .tag.used { opacity:.25; pointer-events:none; }
+  .pc .cap { justify-content:center; padding:8px 6px; }
+  .slots6 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  @media (min-width:700px){ .slots6 { grid-template-columns:repeat(6,1fr); } }
+  .slot { position:relative; min-height:78px; border:3px dashed var(--brand); border-radius:14px; background:var(--soft); display:flex; align-items:center; justify-content:center; padding:18px 4px 4px; text-align:center; }
+  .slot .no { position:absolute; top:4px; left:8px; font-weight:800; color:var(--brand); font-size:16px; }
+  .slot.over { background:#ffe3a8; transform:scale(1.04); }
+  .slot .tag { cursor:grab; font-size:13px; padding:4px 6px; flex-direction:column; gap:0; }
+  .cards6 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media (max-width:560px){ .cards6 { gap:8px; } .pc img { aspect-ratio:4/3; } .tag { font-size:12px; padding:4px 6px; flex-direction:column; gap:0; text-align:center; } }
+  .pc { position:relative; border:2px solid var(--line); border-radius:14px; overflow:hidden; background:#fff; padding:0; text-align:left; cursor:pointer; }
+  .pc img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; }
+  .pc .cap { display:flex; justify-content:space-between; gap:6px; padding:8px 10px; font-weight:700; font-size:15px; }
+  .pc .cap b { color:var(--red); }
+  .pc .rk { position:absolute; top:8px; left:8px; width:34px; height:34px; border-radius:50%; background:var(--brand); color:#fff; display:none; place-items:center; font-weight:800; font-size:18px; }
+  .pc.picked { border-color:var(--brand); } .pc.picked .rk { display:grid; }
+  .axis { display:flex; justify-content:space-between; font-size:14px; color:var(--muted); font-weight:700; margin:6px 2px 0; }
+  .notice { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px; }
+  .notice li { border:1px solid var(--line); border-radius:10px; padding:8px 12px; background:#fff; }
+  .notice li { cursor:pointer; } .notice li::before { content:'🔊 '; } .notice li:active { background:var(--soft); }
+  .notice em { font-style:normal; font-weight:800; color:var(--red); border-bottom:3px solid var(--brand); }
+  .build { display:grid; grid-template-columns:auto 1fr auto 1fr; gap:8px; align-items:center; margin-top:8px; }
+  @media (max-width:640px){ .build { grid-template-columns:1fr; } }
+  .frame { display:grid; gap:8px; }
+  .frame .l { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:center; }
+  .frame .l span { font-weight:700; color:var(--teal); }
+  /* reading */
+  .reading { font-size:19px; line-height:1.95; max-width:62ch; }
+  .reading .w { cursor:pointer; border-radius:4px; padding:0 1px; }
+  .reading .w:hover, .reading .w.sel { background:var(--hl); }
+  /* read */
+  @font-face { font-family:'Caveat'; font-weight:500; font-display:swap; src:url(fonts/caveat-latin-500-normal.woff2) format('woff2'); }
+  @font-face { font-family:'Caveat'; font-weight:700; font-display:swap; src:url(fonts/caveat-latin-700-normal.woff2) format('woff2'); }
+  .letter { position:relative; background-color:#fffdf2; border:1px solid #e4d9b8; border-radius:6px; padding:16px 16px 12px 44px; margin-top:8px;
+    background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 33px,#c9dcef 33px,#c9dcef 34px); background-position:0 14px; box-shadow:0 3px 10px rgba(80,60,20,.18); transform:rotate(-.4deg); }
+  .letter::before { content:''; position:absolute; left:32px; top:0; bottom:0; width:2px; background:#eba3a3; }
+  .letter .reading { font-family:'Caveat','Segoe Print','Bradley Hand','Comic Sans MS',cursive; font-weight:500; font-size:25px; line-height:34px; color:#27407a; max-width:none; }
+  .letter .reading p { margin:0 0 34px; } .letter .reading p.sign { text-align:right; margin:0; font-weight:700; }
+  .letter .reading.hl .tlf { background:#ffe27a; }
+  .phone { max-width:380px; margin:10px auto 0; border:8px solid #1d1d1f; border-radius:30px; overflow:hidden; background:#fff; box-shadow:0 6px 16px rgba(0,0,0,.25); }
+  .phead { display:flex; gap:10px; align-items:center; background:#f6f6f8; padding:10px 12px; border-bottom:1px solid #dcdce0; font-family:-apple-system,'Segoe UI',Roboto,sans-serif; }
+  .phead .back { color:#0b84fe; font-size:30px; line-height:1; } .phead .av { width:34px; height:34px; border-radius:50%; background:#9aa3b5; color:#fff; display:grid; place-items:center; font-weight:800; }
+  .phead b { display:block; font-size:15px; } .phead small { color:#777; font-size:12px; }
+  .chat { padding:10px 10px 14px; font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif !important; font-size:16px !important; line-height:1.45 !important; max-width:none !important; display:flex; flex-direction:column; gap:6px; background:#fff; }
+  .chat .day { text-align:center; color:#8a8a8f; font-size:12px; margin:2px 0 4px; } .chat .day b { color:#555; }
+  .chat .msg1 { max-width:82%; } .chat .msg1.in { align-self:flex-start; } .chat .msg1.out { align-self:flex-end; }
+  .chat .bub { padding:8px 13px; border-radius:18px; word-break:break-word; } .chat .in .bub { background:#e9e9eb; color:#111; border-bottom-left-radius:5px; } .chat .out .bub { background:#0b84fe; color:#fff; border-bottom-right-radius:5px; }
+  .chat .out .w:hover, .chat .out .w.sel { background:rgba(255,255,255,.3); }
+  .chat .tm { font-size:11px; color:#8a8a8f; margin:2px 6px 0; } .chat .out .tm { text-align:right; }
+  .chat.hl .tlf { background:#ffd23f; color:#111; border-radius:4px; font-weight:800; }
+  .reading p { margin:0 0 10px; }
+  .reading.hl .tlf { background:#ffd23f; border-radius:4px; font-weight:800; }
+  .qpart { display:inline-block; font-size:12px; font-weight:800; color:#fff; background:var(--teal); border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  .qpart.bu { background:#7b5ea7; } .qpart.inf { background:var(--red); }
+  .qc { border:2px solid var(--line); border-radius:14px; padding:12px; margin-top:12px; background:#fff; }
+  .qc.done { border-color:var(--teal); background:#eef8f3; }
+  .qc h3 { margin:0 0 8px; font-size:17px; line-height:1.5; }
+  .qopts { display:grid; gap:8px; }
+  .qopt { text-align:left; border:2px solid var(--line); background:#fff; border-radius:10px; padding:9px 12px; font-size:16px; font-weight:700; cursor:pointer; }
+  .qopt.sel { border-color:var(--brand); background:var(--soft); }
+  .qopt.bad { border-color:var(--red); background:var(--bads); }
+  .qopt.good { border-color:var(--teal); background:var(--oks); }
+  .qfb { margin-top:8px; font-weight:700; }
+
+  .mission { background:linear-gradient(160deg,#16213e 0%,#1f2b5c 60%,#2a1f4d 100%); color:#fff; border:2px solid #ffd23f; box-shadow:0 6px 18px rgba(20,25,70,.35); position:relative; overflow:hidden; }
+  .mission h2 { color:#ffd23f; font-size:28px; letter-spacing:.5px; margin-top:4px; }
+  .mission .mtag { display:inline-block; background:#ffd23f; color:#16213e; font-weight:800; font-size:12px; letter-spacing:2px; padding:3px 10px; border-radius:20px; }
+  .mission .small-btn { background:#2d3a78; color:#fff; border-color:#5a6bc4; }
+  .mission .reading { color:#eef1ff; max-width:none; font-size:20px; line-height:1.6; }
+  .mission .reading p { margin:0 0 8px; }
+  .mission .reading .w:hover, .mission .reading .w.sel { background:#4a5bb0; }
+  .mission .mstory { opacity:.95; }
+  .mission .mlab { margin:14px 0 6px; font-weight:800; letter-spacing:2px; font-size:13px; color:#ffd23f; }
+  .mission .reading p.rule { background:#ffd23f; color:#16213e; font-weight:800; font-size:22px; padding:8px 14px; border-radius:12px; border-left:8px solid #ff5a5f; box-shadow:0 3px 0 #b8941a; }
+  .mission .reading p.rule .w:hover, .mission .reading p.rule .w.sel { background:#fff1a8; }
+  .mission .reading p.go { font-weight:700; color:#9be7ff; }
+  .mission #wordOut { color:#16213e; }
+  .mission.sub { margin-top:64px; background:linear-gradient(160deg,#23306b 0%,#2d3b80 100%); border:1px solid rgba(255,210,63,.7); position:relative; overflow:visible; }
+  .mission.sub::before { content:'▼'; position:absolute; top:-44px; left:50%; transform:translateX(-50%); color:#ffd23f; font-size:20px; line-height:1; }
+  .mission.sub h2 { font-size:23px; }
+  .memobtn { display:inline-block; margin:0 0 0 8px; padding:2px 10px; font-size:13px; line-height:1.5; font-weight:800; font-family:inherit; color:#ffd23f; background:transparent; border:2px dashed #ffd23f; border-radius:999px; cursor:pointer; vertical-align:middle; }
+  .memobtn[aria-expanded="true"] { background:rgba(255,210,63,.2); }
+  .pfin { margin-top:14px; background:#fffaf0; color:var(--ink); border-radius:14px; padding:14px 14px 10px; }
+  .pfin h2 { color:var(--brand) !important; font-size:22px !important; } .pfin .sub { color:var(--muted); }
+  .talkwith { font-size:17px; margin:2px 0 8px; } .talkwith b { color:var(--brand); }
+  .mission.dec { margin-top:26px; background:linear-gradient(160deg,#23306b 0%,#2d3b80 100%); border:1px solid rgba(255,210,63,.7); }
+  table.dc select { min-width:100px; } table.dc input[type=number] { min-width:70px; } table.dc th, table.dc td { padding:6px !important; font-size:15px; }
+  .mission.dec h2 { font-size:23px; } .mission.dec .sub { color:#eef1ff; }
+  .mission.dec table.dc th { background:rgba(255,210,63,.18); color:#ffd23f; border-color:rgba(255,255,255,.35); }
+  .mission.dec table.dc td { border-color:rgba(255,255,255,.35); color:#fff; }
+  .mission.dec .tot { color:#ffd23f; } .mission.dec #chA, .mission.dec #chB { color:#ffd23f !important; }
+  .mission.dec .btn.brand { background:#ffd23f; color:#16213e; }
+  .mission.dec .small-btn { background:#2d3a78; color:#fff; border-color:#5a6bc4; }
+  .mission .msub { color:#eef1ff; font-size:18px; margin:6px 0 10px; }
+  .mission .model { background:rgba(255,255,255,.1); border:1px solid rgba(255,210,63,.55); color:#fff; }
+  .mission .model b { color:#ffd23f; }
+  .mission .tracker li.ok { color:#8ff0b5; }
+  .mission .trbar { background:rgba(255,255,255,.22); } .mission .trbar i { background:#ffd23f; }
+  .memohead { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+  .memohead h2 { margin:0; }
+  .opt { font-size:15px; font-weight:700; color:var(--muted); letter-spacing:.3px; }
+  .memonote { font-size:13px; background:#fff6c9; border:1px dashed #d4b94a; border-radius:8px; padding:4px 10px; color:#6b5a10; }
+  .memo { position:relative; background-color:#fff8c4; background-image:repeating-linear-gradient(transparent 0,transparent 33px,#e6d98a 33px,#e6d98a 34px); border:1px solid #e0cf6e; border-radius:4px 4px 10px 4px; padding:18px 18px 12px 22px; margin:10px 0; transform:rotate(-.6deg); box-shadow:2px 4px 10px rgba(0,0,0,.18); font-family:'Caveat','Segoe Print','Bradley Hand','Comic Sans MS',cursive; color:#27407a; }
+  .memo .tape { position:absolute; top:-10px; left:50%; width:90px; height:22px; margin-left:-45px; background:rgba(255,160,160,.6); transform:rotate(2deg); }
+  .memo .mt { font-size:28px; font-weight:700; line-height:34px; color:#c0392b; }
+  .memo ul { list-style:none; margin:0; padding:0; }
+  .memo li { font-size:26px; line-height:34px; font-weight:500; }
+  .memo li b { font-weight:700; color:#c0392b; }
+  .memo li .ck { color:#1a9c5b; font-weight:700; margin-right:6px; }
+  .memo.small { padding:14px 14px 8px 18px; } .memo.small .mt { font-size:24px; line-height:28px; } .memo.small li { font-size:21px; line-height:28px; }
+  #memoFab { position:fixed; right:14px; bottom:16px; z-index:50; border:0; background:#ffd23f; color:#16213e; font-weight:800; font-size:16px; padding:12px 16px; border-radius:30px; box-shadow:0 4px 12px rgba(0,0,0,.3); cursor:pointer; }
+  #memoPop { position:fixed; right:10px; bottom:72px; z-index:50; width:min(360px,calc(100vw - 20px)); max-height:70vh; overflow:auto; }
+  .pfrow { display:grid; grid-template-columns:130px 1fr; gap:8px; align-items:center; margin-top:8px; font-weight:700; }
+  @media (max-width:520px){ .pfrow { grid-template-columns:1fr; } }
+  .pfrow select { font-size:16px; padding:8px; border:2px solid var(--line); border-radius:10px; background:#fff; }
+  .pfrow.bad select { border-color:var(--red); } .pfrow.ok select { border-color:var(--teal); background:#eef8f3; }
+  .pfbar { border:2px solid var(--brand); background:var(--soft); border-radius:14px; padding:8px 12px; margin-bottom:10px; font-size:14px; line-height:1.6; }
+  .recapi { border-top:1px solid var(--line); padding:8px 0; } .recapi b { color:var(--teal); }
+  .tf { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .tf li { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; padding:8px 12px; border:1px solid var(--line); border-radius:10px; }
+  .tf li.ok { background:var(--oks); } .tf li.bad { background:var(--bads); }
+  .tf .tfb { display:flex; gap:6px; } .tf .tfb button { border:2px solid var(--line); background:#fff; border-radius:8px; padding:4px 12px; font-weight:700; cursor:pointer; }
+  /* talk */
+  .tools { display:flex; flex-wrap:nowrap; gap:8px; margin-bottom:10px; } .tools label { flex:1; justify-content:center; white-space:nowrap; padding:6px 6px !important; font-size:13px !important; }
+  .tools label { display:flex; align-items:center; gap:6px; border:2px solid var(--line); border-radius:999px; padding:6px 12px; font-weight:700; cursor:pointer; background:#fff; font-size:14px; }
+  .tools label:has(input:checked) { border-color:var(--brand); background:var(--soft); }
+  .mmbtns[hidden] { display:none !important; } .mmbtns { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; } .mmbtns .btn { flex:1 1 140px; }
+  .mmbee { position:absolute; width:5.5%; margin:-2.75% 0 0 -2.75%; transition:left .35s linear, top .35s linear; pointer-events:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+  .mmbee img { width:100%; display:block; }
+  .mmbee .ar { position:absolute; left:50%; top:50%; width:0; height:0; transition:transform .3s; }
+  .mmbee .ar::after { content:''; position:absolute; left:-5px; top:-21px; border:5px solid transparent; border-bottom:9px solid #c62a47; border-top:0; }
+  svg.mmroad { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; } svg.mmroad polyline { fill:none; stroke:rgba(198,42,71,.55); stroke-width:4; stroke-dasharray:9 7; stroke-linecap:round; stroke-linejoin:round; }
+  .mmbee.bump { animation:mmb .3s; } @keyframes mmb { 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  .mmfoot { position:absolute; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:rgba(224,123,0,.7); pointer-events:none; }
+  .mmtarget { position:absolute; width:74px; height:34px; margin:-17px 0 0 -37px; border:4px solid #ffd23f; border-radius:18px; box-shadow:0 0 0 3px #c62a47, 0 0 14px 4px rgba(255,210,63,.9); background:rgba(255,210,63,.18); pointer-events:none; animation:mmpulse 1.2s ease-in-out infinite; }
+  .mmtarget b { position:absolute; left:50%; bottom:100%; transform:translateX(-50%); margin-bottom:6px; white-space:nowrap; background:#c62a47; color:#fff; font-size:11px; padding:2px 7px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+  @keyframes mmpulse { 50%{ transform:scale(1.12); } }
+  .mmbee.sora { width:5.5%; margin:-2.75% 0 0 -2.75%; } .mmbee.sora svg { width:100%; height:auto; display:block; }
+  .smmic { display:flex; align-items:center; gap:10px; margin:10px 0 0; font-size:14px; } .smmic small { display:block; color:var(--muted); font-size:12px; }
+  .mmstar { position:absolute; font-size:20px; margin:-12px 0 0 -10px; pointer-events:none; }
+  .maphold { position:relative; border-radius:12px; overflow:hidden; border:1px solid var(--line); cursor:crosshair; touch-action:manipulation; }
+  .maphold img { width:100%; display:block; user-select:none; -webkit-user-drag:none; }
+  .pin { position:absolute; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:800; font-size:16px; border:3px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+  .pin.h { background:#c62a47; } .pin.s { background:#2f5fb3; }
+
+  .owners.one { grid-template-columns:1fr; max-width:220px; margin:0 auto; }
+  .stephead { display:flex; align-items:center; gap:8px; font-weight:800; font-size:17px; margin:6px 0 10px; }
+  .stepn { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--brand); color:#fff; font-size:15px; }
+  .owners { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .own { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; border:3px solid var(--line); background:#fff; border-radius:16px; padding:10px 6px 8px; cursor:pointer; font-family:inherit; color:var(--ink); transition:transform .15s,border-color .15s; }
+  .own:hover { transform:translateY(-2px); } .own b { font-size:18px; } .own small { font-size:16px; color:var(--ink); font-weight:800; }
+  .own[aria-pressed="true"] { border-color:var(--brand); background:var(--soft); box-shadow:0 3px 10px rgba(0,0,0,.12); }
+  .own .oktick { position:absolute; top:6px; right:8px; font-size:20px; }
+  .avt { display:block; width:96px; height:96px; } .avt svg { width:100%; height:100%; display:block; } .avt.mini { width:72px; height:72px; flex:none; }
+  .tapme { text-align:center; font-weight:800; color:var(--brand); margin:12px 0 2px; animation:tapb 1.2s ease-in-out infinite; } @keyframes tapb { 50% { transform:translateY(-3px); } }
+  .stage { display:flex; align-items:flex-start; gap:10px; margin:6px 0 14px; }
+  .bubO { position:relative; flex:1; background:#fff; border:3px solid var(--ink); border-radius:18px; padding:10px 40px 10px 14px; font-size:18px; line-height:1.5; margin-top:6px; box-shadow:3px 3px 0 rgba(0,0,0,.12); }
+  .bubO::before { content:''; position:absolute; left:-13px; top:20px; width:0; height:0; border:9px solid transparent; border-right:12px solid var(--ink); border-left:0; }
+  .bubO::after { content:''; position:absolute; left:-8px; top:22px; width:0; height:0; border:7px solid transparent; border-right:10px solid #fff; border-left:0; }
+  .bubO .nm { display:block; font-size:13px; font-weight:800; color:var(--brand); margin-bottom:2px; }
+  .bubO .spk { position:absolute; right:8px; top:8px; border:0; background:var(--soft); border-radius:50%; width:30px; height:30px; cursor:pointer; font-size:15px; }
+  .autor { display:flex; gap:8px; align-items:center; margin-top:8px; font-size:15px; color:var(--muted); }
+  .recl { font-weight:800; margin:14px 0 6px; }
+  .log { height:380px; gap:12px !important; background:#fbf6ec !important; }
+  .crow { display:flex; align-items:flex-end; gap:8px; max-width:100%; } .crow.me { justify-content:flex-end; }
+  .crow .avt { width:46px; height:46px; flex:none; }
+  .crow .bub { position:relative; max-width:calc(100% - 56px); background:#fff; border:2px solid var(--ink); border-radius:16px 16px 16px 4px; padding:8px 40px 8px 12px; font-size:17px; line-height:1.5; box-shadow:2px 2px 0 rgba(0,0,0,.1); }
+  .crow .bub .nm { display:block; font-size:12px; font-weight:800; color:var(--brand); }
+  .crow .bub .spk { position:absolute; right:6px; top:6px; border:0; background:var(--soft); border-radius:50%; width:28px; height:28px; cursor:pointer; font-size:14px; }
+  .crow.me .bub { background:var(--brand); color:#fff; border-color:var(--brand); border-radius:16px 16px 4px 16px; padding:8px 14px; max-width:78%; box-shadow:none; }
+
+  .heard { background:#f3f8ff; border:1px dashed #8aa9d6; border-radius:12px; padding:8px 12px; margin-bottom:10px; font-size:15px; line-height:1.55; }
+  .heard div + div { margin-top:6px; } .heard .no { color:var(--muted); }
+  .tabs { display:flex; gap:6px; margin-bottom:10px; }
+  .tabs button { flex:1; border:2px solid var(--line); background:#fff; border-radius:10px; padding:8px; font-weight:700; color:var(--muted); cursor:pointer; }
+  .tabs button[aria-selected="true"] { border-color:var(--brand); background:var(--soft); color:var(--ink); }
+  .log { height:300px; overflow-y:auto; border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px; background:var(--bg); }
+  .b { max-width:88%; padding:8px 12px; border-radius:14px; }
+  .b.owner { align-self:flex-start; background:#fff; border:1px solid var(--line); }
+  .b.me { align-self:flex-end; background:var(--brand); color:#fff; }
+  .b .nm { display:block; font-size:13px; font-weight:700; color:var(--muted); }
+  .b .spk { margin-left:6px; border:0; background:transparent; color:var(--brand); cursor:pointer; font-size:16px; padding:0 2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 8px; }
+  .words { margin:10px 0 0; background:#eef8f3; border:2px dashed #7bc4a0; border-radius:12px; padding:8px 10px; } .words .wl { font-weight:800; font-size:14px; color:var(--teal); margin-bottom:6px; }
+  .wbtns { display:flex; flex-wrap:wrap; gap:6px; } .wbtns button { border:2px solid var(--teal); background:#fff; color:var(--ink); border-radius:999px; padding:5px 12px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; } .wbtns button:active { background:#d9f2e5; }
+
+  .ntools { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 8px; }
+  .ntools button { border:2px solid var(--line); background:#fff; border-radius:10px; padding:6px 10px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; color:var(--ink); display:inline-flex; align-items:center; gap:4px; }
+  .ntools button i { width:16px; height:16px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,.25); }
+  .ntools button.on, .ntools button[aria-pressed="true"] { border-color:var(--brand); background:var(--soft); }
+  .nwrap { position:relative; } .nwrap .npaper { margin-bottom:0; }
+  #nCanvas { position:absolute; left:0; top:0; width:100%; height:100%; touch-action:none; cursor:crosshair; border-radius:6px; }
+  #nCanvas.off { pointer-events:none; }
+  .npaper { background-color:#fff8c4; background-image:repeating-linear-gradient(transparent 0,transparent 35px,#e6d98a 35px,#e6d98a 36px); border:1px solid #e0cf6e; border-radius:6px; padding:10px 16px 6px; font-family:'Caveat','Segoe Print','Bradley Hand','Comic Sans MS',cursive; color:#27407a; margin-bottom:10px; }
+  .npaper .nh { font-size:28px; line-height:36px; font-weight:700; color:#c0392b; margin-top:2px; }
+  .npaper .nl { font-size:26px; line-height:36px; font-weight:500; padding-left:8px; }
+  .npaper .nl b { font-weight:700; color:#c0392b; } .npaper .ne { font-size:22px; line-height:36px; padding-left:8px; opacity:.55; }
+  .npaper { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; min-height:200px; }
+  .npaper .ncol + .ncol { border-left:2px dashed #d9c86a; padding-left:12px; }
+  .npaper .nl.nd { font-size:21px; line-height:26px; padding:0 0 4px 4px; }
+  .npaper .nh { font-size:25px; } .npaper .nl { font-size:23px; line-height:32px; padding-left:2px; } .npaper .nh.nway { font-size:22px; margin-top:8px; } .npaper .ne { font-size:22px; }
+  .notes textarea { font-family:'Caveat','Segoe Print','Bradley Hand','Comic Sans MS',cursive !important; font-size:24px !important; color:#27407a; }
+  .chips button.tlfchip { background:#fff3c4; border-style:solid; }
+  .chips button { border:1px dashed var(--brand); background:transparent; color:var(--brand); border-radius:999px; padding:3px 10px; font-size:14px; font-weight:700; cursor:pointer; }
+  .send { display:flex; gap:8px; }
+  .send input { flex:1; }
+  .mic { width:46px; border:2px solid var(--brand); background:transparent; color:var(--brand); border-radius:10px; cursor:pointer; font-size:20px; }
+  .mic.on { background:var(--bad); border-color:var(--bad); color:#fff; }
+  .micmsg { font-size:14px; margin:6px 0 0; color:var(--muted); min-height:1px; } .micmsg.bad { color:var(--red); font-weight:700; }
+  .notes { margin-top:18px; } .notes small { font-weight:400; color:var(--muted); } .notes textarea { width:100%; min-height:200px; padding:14px 14px; line-height:1.9; font-size:17px; border:2px solid var(--line); border-radius:12px; background:#fffdf2; resize:vertical; box-sizing:border-box; } .notes label { font-weight:700; color:var(--teal); display:block; margin-bottom:4px; }
+  /* decide */
+  table.dc { width:100%; border-collapse:collapse; } table.dc th, table.dc td { border:1px solid var(--line); padding:8px; text-align:left; vertical-align:middle; } table.dc th { background:var(--soft); }
+  .tot { font-size:22px; font-weight:800; color:var(--brand); }
+  .result { list-style:none; margin:12px 0 0; padding:0; display:grid; gap:6px; }
+  .result li { padding:8px 12px; border-radius:10px; font-weight:700; } .result .ok { background:var(--oks); color:var(--ok); } .result .bad { background:var(--bads); color:var(--bad); }
+  .win { border:3px solid var(--ok); background:var(--oks); } .win h3 { color:var(--ok); font-size:26px; margin:0; }
+  .about td, .about th { border:1px solid var(--line); padding:7px; text-align:left; vertical-align:top; font-size:14px; } .about table { width:100%; border-collapse:collapse; margin-top:8px; } .about th { background:var(--soft); width:22%; }
+  .sr { position:absolute; left:-9999px; }
+  footer { text-align:center; color:var(--muted); font-size:12.5px; padding:8px 16px 34px; }
+  .pop { position:fixed; left:50%; top:22%; transform:translate(-50%,-50%); z-index:51; font-size:38px; font-weight:800; color:var(--brand); background:#fff; border-radius:999px; padding:10px 26px; box-shadow:0 8px 28px rgba(224,123,0,.35); pointer-events:none; animation:popin 1.4s ease-out forwards; }
+  @keyframes popin { 0% { transform:translate(-50%,-50%) scale(.4); opacity:0; } 20% { transform:translate(-50%,-50%) scale(1.1); opacity:1; } 80% { opacity:1; } 100% { transform:translate(-50%,-70%); opacity:0; } }
+  .shake { animation:shake .4s; } @keyframes shake { 0%,100% { transform:translateX(0); } 20% { transform:translateX(-8px); } 40% { transform:translateX(8px); } 60% { transform:translateX(-5px); } 80% { transform:translateX(5px); } }
+  @media (prefers-reduced-motion: reduce) { .shake, .pop { animation-duration:.01s; } }
+
+  .mascot { display:block; margin:0 auto 4px; max-height:170px; width:auto; max-width:70%; filter:drop-shadow(0 8px 10px rgba(224,123,0,.25)); }
+  .home { text-align:center; } .home h2 { margin:6px 0; }
+  .date { font-size:18px; font-weight:800; margin:2px 0 8px; }
+  .proverb { background:var(--soft); border-radius:14px; padding:12px 16px; margin:10px auto; max-width:460px; }
+  .proverb .label { font-size:13px; font-weight:800; color:var(--brand); margin-bottom:2px; }
+  .proverb .en { font-size:18px; font-weight:700; font-style:italic; }
+  .proverb mark { background:var(--hl); color:var(--ink); padding:0 3px; border-radius:4px; }
+  .tracker ul { list-style:none; margin:6px 0 0; padding:0; display:grid; gap:3px; }
+  .tracker li.ok { color:var(--ok); font-weight:700; }
+  .trbar { height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin-top:6px; } .trbar i { display:block; height:100%; background:var(--ok); transition:width .3s; }
+  .defimg { width:84px; height:84px; object-fit:cover; border-radius:10px; float:right; margin-left:10px; }
+  .checklist { list-style:none; padding:0; margin:10px auto; display:inline-block; text-align:left; } .checklist li { padding:3px 0; font-size:16px; } .checklist li.ok { color:var(--ok); font-weight:700; }
+  .done-banner { background:var(--oks); color:var(--ok); border:2px solid var(--ok); border-radius:12px; font-weight:800; padding:10px 14px; margin:10px auto; max-width:420px; }
+  .goalbox { text-align:left; width:fit-content; max-width:100%; margin:14px auto 10px; padding:22px 16px 12px; border-radius:18px; background:linear-gradient(135deg,#fff3c4,#ffe08a); border:3px solid #e07b00; box-shadow:0 4px 0 #e07b00, 0 8px 16px rgba(224,123,0,.25); position:relative; }
+  .goalbox .gtag { position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:#e07b00; color:#fff; font-weight:800; font-size:15px; padding:4px 16px; border-radius:999px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.25); }
+  .goalbox .grow { display:flex; align-items:center; gap:10px; background:#fff; border-radius:12px; padding:7px 12px; margin-top:8px; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .goalbox .grow:first-of-type { margin-top:0; }
+  .goalbox .gic { font-size:22px; line-height:1; }
+  .goalbox .gtx { font-weight:800; font-size:16px; line-height:1.3; color:var(--ink,#3a2a1a); }
+  .goalbox .gtx em { display:block; font-style:normal; font-weight:700; font-size:13px; color:#b45f00; margin-top:1px; }
+  table.cal { width:100%; max-width:420px; margin:18px auto 6px; border-collapse:separate; border-spacing:3px; table-layout:fixed; }
+  table.cal caption { font-weight:800; font-size:17px; margin-bottom:6px; }
+  table.cal th { padding:4px 0; font-size:13px; color:var(--muted); text-align:center; } table.cal th.sun { color:var(--bad); }
+  table.cal td { border:1px solid var(--line); border-radius:8px; height:46px; padding:2px; text-align:center; vertical-align:top; font-size:14px; background:#fff; }
+  table.cal td:empty { border-color:transparent; background:none; }
+  table.cal td.today { background:var(--brand); color:#fff; font-weight:800; border-color:var(--brand); }
+  table.cal td.holi { background:#ffeef0; } table.cal td.holi span { color:var(--bad); font-weight:700; } table.cal td.holi small { display:block; font-size:10px; line-height:1.1; color:var(--bad); } table.cal td.today.holi span, table.cal td.today.holi small { color:#fff; }
+  table.cal td i { display:block; font-style:normal; font-size:16px; line-height:1; }
+  .gate { text-align:center; } .gate .emoji { font-size:50px; } .gate h2 { margin:6px 0; }
+  .gated { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛍️ Dongdaemun Gift Hunt</h1>
+  <p>읽고, 묻고, 비교하고, 말해요!</p>
+  <button class="small-btn" id="sfxToggle" style="margin-top:8px">🔔 Sound effects ON</button>
+</header>
+<main>
+  <nav id="tabs">
+    <button data-go="0" class="active">🏠 Home</button>
+    <button data-go="1">1. Warm-up</button>
+    <button data-go="2">2. Read</button>
+    <button data-go="3">3. Talk</button>
+    <button data-go="4">4. Decide</button>
+    <button data-go="5">5. Chat</button>
+    <button data-go="6">📋 About</button>
+  </nav>
+
+  <!-- HOME -->
+  <section id="p0" class="page">
+    <div class="card home" id="homeBox"></div>
+  </section>
+
+  <!-- 1 WARM-UP -->
+  <section id="p1" class="page" hidden>
+    <div class="card">
+      <h2>Picture Walk</h2><p class="sub">Look at the photo. Tap the pieces to make an answer.</p>
+      <img class="photo" src="img/street.jpg" alt="A busy stationery street market with shops and signs" style="max-height:none;height:auto;object-fit:contain;margin-bottom:10px">
+      <div id="pwBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>Word Web</h2><p class="sub">Drag each word into the right pouch. Tap a word to hear it.</p>
+      <div class="pool" id="wpool"></div>
+      <div class="pouches" id="web"></div>
+      <p class="muted" id="wMsg" aria-live="polite"></p>
+      <div class="model" id="defOut" hidden></div>
+    </div>
+
+    <div class="card">
+      <h2>Price Ranking</h2><p class="sub">Drag each word and price into the boxes below. Start with the cheapest. These are example prices, not the prices in today's shops.</p>
+      <div class="cards6" id="cards6"></div>
+      <div class="slots6" id="slots6"></div>
+      <div class="axis"><span>cheapest</span><span>most expensive</span></div>
+      <div class="row"><button class="small-btn" id="rkReset">Start again</button></div>
+      <div class="msg" id="rkMsg" aria-live="polite"></div>
+      <div id="noticeBox" hidden>
+        <h3>Look and Say. What do you notice?</h3><p class="sub">Tap a sentence to listen.</p>
+        <ul class="notice">
+          <li>The sticker set is <em>cheaper than</em> the keyring.</li>
+          <li>The pencil case is <em>more expensive than</em> the squishy.</li>
+          <li>The sticker set is <em>the cheapest</em> thing.</li>
+          <li>The pencil case is <em>the most expensive</em> thing.</li>
+        </ul>
+        <h3>Now you!</h3>
+        <div class="build"><span>The</span><select id="b1a" aria-label="First thing"></select>
+          <select id="b1c" aria-label="Comparison"><option value="cheaper">is cheaper than the</option><option value="expensive">is more expensive than the</option></select>
+          <select id="b1b" aria-label="Second thing"></select></div>
+        <div class="row"><button class="btn brand" id="b1chk">Check</button></div>
+        <div class="msg" id="b1msg" aria-live="polite"></div>
+        <div class="build" style="margin-top:12px"><span>The</span><select id="b2a" aria-label="Thing"></select>
+          <span>is</span><select id="b2c" aria-label="Superlative"><option value="cheapest">the cheapest thing.</option><option value="most">the most expensive thing.</option></select></div>
+        <div class="row"><button class="btn brand" id="b2chk">Check</button></div>
+        <div class="msg" id="b2msg" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Map Moves</h2><p class="sub">Press the buttons to move the bee. Find the shop on the map.</p>
+      <div class="model" id="mmQ"></div>
+      <div class="maphold" id="mm" style="cursor:default"><img src="img/map.jpg" alt="Map of the stationery market. The bee starts at the north entrance." draggable="false"></div>
+      <div class="mmbtns" id="mmMoves">
+        <button type="button" class="btn brand" data-m="straight">⬆️ Go straight</button>
+        <button type="button" class="btn brand" data-m="right">↪️ Turn right</button>
+        <button type="button" class="btn brand" data-m="left">↩️ Turn left</button>
+        <button type="button" class="btn" data-m="around">🔄 Turn around</button>
+      </div>
+      <div class="mmbtns" id="mmSide" hidden>
+        <p class="sub" style="width:100%;margin:6px 0 0">You are here! Where is the shop?</p>
+        <button type="button" class="btn" data-s="left">It is on your left.</button>
+        <button type="button" class="btn" data-s="right">It is on your right.</button>
+      </div>
+      <div class="row"><button class="small-btn" id="mmReset" type="button">↺ Back to START</button><button class="small-btn" id="mmAgain" type="button" hidden>↺ Play again</button></div>
+      <div class="msg" id="mmMsg" aria-live="polite"></div>
+    </div>
+
+    <div class="row"><button class="btn brand" data-go="2">Next: Read ▶</button></div>
+  </section>
+
+  <!-- 2 READ -->
+  <section id="p2" class="page" hidden>
+    <div class="card">
+      <h2>Read: Mina's Birthday</h2>
+      <p class="sub">First think. Then read. Tap any word you do not know.</p>
+      <img class="photo" src="img/street.jpg" alt="A busy stationery street market with shops and signs" style="height:auto;max-height:none;margin-bottom:10px">
+      <div id="qTD1"></div>
+    </div>
+    <div id="rdMain" hidden>
+      <div class="card">
+        <h2>① A letter from Mina</h2>
+        <div class="row"><button class="small-btn" data-rd="1" type="button">🔊 Read aloud</button></div>
+        <div class="letter"><div class="reading" id="rd1"></div></div>
+        <div class="row goRow" hidden><button class="btn brand" data-go="3" type="button">Go to the market ▶</button></div>
+      </div>
+      <div class="card">
+        <h2>② A text message from Jun</h2>
+        <div class="row"><button class="small-btn" data-rd="2" type="button">🔊 Read aloud</button></div>
+        <div class="phone"><div class="phead"><span class="back">‹</span><span class="av">J</span><div><b>Jun</b><small>Mina's cousin</small></div></div><div class="chat reading" id="rd2"></div></div>
+        <div class="row goRow" hidden><button class="btn brand" data-go="3" type="button">Go to the market ▶</button></div>
+      </div>
+      <div class="model" id="wordOut" hidden></div>
+      <div class="card">
+        <h2>Check your reading</h2><p class="sub" id="qProg"></p>
+        <div id="qList"></div>
+      </div>
+    </div>
+    <div class="row"><button class="small-btn" data-go="1">◀ Back</button><button class="small-btn" id="kpBtn" type="button">🔍 Show key phrases</button><button class="btn brand" id="goMarket" data-go="3" hidden>Go to the market ▶</button></div>
+  </section>
+
+  <!-- 3 TALK -->
+  <section id="p3" class="page" hidden>
+    <div class="card mission">
+      <div class="mtag">TOP MISSION</div>
+      <h2>🎯 Your mission</h2>
+      <div class="row"><button class="small-btn" data-rd="3" type="button">🔊 Read aloud</button></div>
+      <div class="reading" id="rd3"></div>
+      <button class="memobtn" id="memoOpen" type="button" aria-expanded="false" aria-controls="pfCard">📝 Write a memo (optional)</button>
+          <div class="pfin" id="pfCard" hidden>
+      <div class="memohead"><h2>📝 My memo about Mina <span class="opt">(optional)</span></h2><span class="memonote">✏️ You can fill it in or skip it. If you do, you can open it again <b>anytime</b> during the activity.</span></div>
+      <p class="sub">Think about Mina. Choose the best answer for each line. Then check.</p>
+      <div id="pfRows"></div>
+      <div class="row"><button class="btn brand" id="pfCheck" type="button">Check</button></div>
+      <div class="msg" id="pfMsg" aria-live="polite"></div>
+    </div>
+    </div>
+    <div class="card mission sub">
+      <div class="mtag">TALK TIME</div>
+      <h2>💬 Talk: Ask the shop owners</h2>
+      <p class="msub">You are at START. Tap a shop owner. Ask about the prices and the way to the shop.</p>
+      <div class="model tracker" id="tracker"></div>
+    </div>
+    <div class="card" id="talkCard">
+      <div class="stephead"><span class="stepn">1</span> Choose a shop owner and talk</div>
+      <div class="owners">
+        <button class="own" id="avH" type="button" aria-pressed="false"><span class="avt" data-av="happy"></span><b>Mr. Han</b><small>Happy Stationery</small><span class="oktick" hidden>✅</span></button>
+        <button class="own" id="avS" type="button" aria-pressed="false"><span class="avt" data-av="star"></span><b>Ms. Seo</b><small>Star Toys</small><span class="oktick" hidden>✅</span></button>
+      </div>
+      <p class="tapme" id="tapMe">👆 Tap an owner to start talking.</p>
+      <div id="convo" hidden>
+        <div class="talkwith">💬 Talking with <b id="talkWith"></b></div>
+        <div class="log" id="log" aria-live="polite"></div>
+        <div class="words" id="words" hidden><div class="wbtns" id="wbtns"></div></div>
+        <div class="chips" id="chips"></div>
+        <div class="send">
+          <label for="chatIn" class="sr">Your question</label>
+          <input type="text" id="chatIn" placeholder="Type your question..." autocomplete="off">
+          <button class="mic" id="micBtn" aria-label="Speak" aria-pressed="false">🎤</button>
+          <button class="btn brand" id="sendBtn">Send</button>
+        </div>
+        <div class="micmsg" id="micMsg" aria-live="polite"></div>
+        <label class="autor"><input type="checkbox" id="autoRead" checked> Read the owner's answers aloud</label>
+      </div>
+      <div class="notes"><label>✏️ My notes <small id="nNote">— the prices and the way you hear are written here for you. You can also write or draw on it yourself with the pen.</small></label>
+        <div class="ntools" id="nTools" role="toolbar" aria-label="Drawing tools">
+          <button type="button" data-t="pen" data-c="#e03131" class="on" aria-label="Pen"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g transform="rotate(45 12 12)"><rect x="9.5" y="1" width="5" height="15" rx="1.2" fill="#e03131"/><rect x="9.5" y="4" width="5" height="2.2" fill="#fff" opacity=".85"/><path d="M9.5 16h5l-2.5 6z" fill="#f1d7b0"/><path d="M11 20.2h2L12 22z" fill="#e03131"/></g></svg> Pen</button>
+          <button type="button" data-t="erase" aria-label="Eraser">🧽 Eraser</button>
+          <button type="button" id="nUndo">↩ Undo</button>
+          <button type="button" id="nClear">🗑️ Clear</button>
+          <button type="button" id="nToggle" aria-pressed="true">✏️ Draw: ON</button>
+        </div>
+        <div class="nwrap" id="nwrap"><div class="npaper" id="autoNotes" aria-live="polite"></div><canvas id="nCanvas" aria-label="Drawing layer over my notes"></canvas></div>
+      </div>
+    </div>
+    <div class="card" id="mapCard">
+      <div class="stephead"><span class="stepn">2</span> Find the shops on the map</div>
+      <p class="sub">Follow the directions you heard. Choose a pin, then tap the map.</p>
+      <div class="heard" id="heard"></div>
+      <div class="tools" role="radiogroup" aria-label="Pin tool">
+        <label><input type="radio" name="tool" value="happy" checked> 📍 H: Happy Stationery</label>
+        <label><input type="radio" name="tool" value="star"> 📍 S: Star Toys</label>
+      </div>
+      <div class="maphold" id="map"><img src="img/map.jpg" alt="Map of the stationery market with START at the north entrance and a crossroad" draggable="false"></div>
+      <div class="row"><button class="btn brand" id="mapChk">Check my map</button><button class="small-btn" id="mapClr">Clear pins</button></div>
+      <div class="msg" id="mapMsg" aria-live="polite"></div>
+    </div>
+    <div class="row"><button class="small-btn" data-go="2">◀ Back</button><button class="btn brand" data-go="4">Decide on the gifts ▶</button></div>
+  </section>
+
+  <!-- 4 DECIDE -->
+  <section id="p4" class="page" hidden>
+    <div class="card mission dec">
+      <div class="mtag">DECISION TIME</div>
+      <h2>⚖️ Decide: Our Decision Card</h2>
+      <p class="sub">Choose one gift from each shop. Write the price you heard.</p>
+      <div style="overflow-x:auto"><table class="dc">
+        <thead><tr><th>Gift</th><th>Shop</th><th>Item</th><th>Price (won)</th></tr></thead>
+        <tbody>
+          <tr><td>Gift 1</td><td>Happy Stationery</td><td><select id="selA" aria-label="Gift 1 item"></select></td><td><input type="number" id="prA" inputmode="numeric" min="0" step="100" aria-label="Gift 1 price"></td></tr>
+          <tr><td>Gift 2</td><td>Star Toys</td><td><select id="selB" aria-label="Gift 2 item"></select></td><td><input type="number" id="prB" inputmode="numeric" min="0" step="100" aria-label="Gift 2 price"></td></tr>
+          <tr><td colspan="3" style="text-align:right"><b>Total</b></td><td class="tot" id="tot">0</td></tr>
+        </tbody></table></div>
+      <p style="margin:14px 0 6px;font-weight:700">We choose <span id="chA" style="color:var(--teal)">___</span> and <span id="chB" style="color:var(--teal)">___</span></p>
+      <div class="row"><button class="btn brand" id="cardChk">Check my card</button></div>
+      <ul class="result" id="result" aria-live="polite"></ul>
+      <div class="model" id="fb" hidden></div>
+    </div>
+    <div class="card" id="notesDecide"></div>
+    <div class="card win" id="win" hidden>
+      <h3>🎉 Mission complete!</h3>
+      <p id="winTxt" style="margin:8px 0 12px"></p>
+      <button class="btn brand" id="copyBtn">Copy my report</button> <span id="copyMsg" style="margin-left:10px;font-weight:700"></span>
+      <div class="row" style="margin-top:14px"><button class="btn brand" data-go="5" type="button">Next: Chat with Sora ▶</button></div>
+    </div>
+    <div class="row"><button class="small-btn" data-go="3">◀ Back to Talk</button></div>
+  </section>
+
+  <!-- 5 CHAT -->
+  <section id="p5" class="page" hidden>
+    <div class="card mission">
+      <div class="mtag">LAST STEP</div>
+      <h2>👭 Sora's questions</h2>
+      <div class="row"><button class="small-btn" id="cRead" type="button">🔊 Read aloud</button></div>
+      <div class="reading" id="cStory"></div>
+    </div>
+    <div class="card mission sub">
+      <div class="mtag">TALK TIME</div>
+      <h2>💬 Chat: Answer Sora</h2>
+      <p class="msub">Sora has six questions. Answer in English. Use your notes. The last one is on the map.</p>
+      <div class="model tracker" id="cTracker"></div>
+    </div>
+    <div class="card" id="notesChat"></div>
+    <div class="card" id="chatCard">
+      <div class="stephead"><span class="stepn">1</span> Tap Sora and answer her questions</div>
+      <div class="owners one">
+        <button class="own" id="avF" type="button" aria-pressed="false"><span class="avt" data-av="sora"></span><b>Sora</b><small>Mina's friend</small></button>
+      </div>
+      <p class="tapme" id="cTap">👆 Tap Sora to start.</p>
+      <div id="cConvo" hidden>
+        <div class="log" id="cLog" aria-live="polite"></div>
+        <div class="words" id="cWords"><div class="wbtns" id="cWbtns"></div></div>
+        <div class="chips" id="cChips"></div>
+        <div class="row" style="margin:6px 0 0"><button class="small-btn" id="cHint" type="button">💡 Hint</button></div>
+        <div class="send">
+          <label for="cIn" class="sr">Your answer</label>
+          <input type="text" id="cIn" placeholder="Type your answer..." autocomplete="off">
+          <button class="mic" id="cMic" aria-label="Speak" aria-pressed="false">🎤</button>
+          <button class="btn brand" id="cSend">Send</button>
+        </div>
+        <div class="micmsg" id="cMicMsg" aria-live="polite"></div>
+        <label class="autor"><input type="checkbox" id="cAuto" checked> Read Sora's answers aloud</label>
+      </div>
+    </div>
+    <div class="card" id="smCard" hidden>
+      <div class="stephead"><span class="stepn">2</span> Show Sora the way</div>
+      <div class="model" id="smQ"></div>
+      <div class="maphold" id="sm" style="cursor:default"><img src="img/map.jpg" alt="Map of the stationery market. Sora starts at the north entrance." draggable="false"></div>
+      <div class="mmbtns" id="smMoves">
+        <button type="button" class="btn brand" data-m="straight">⬆️ Go straight</button>
+        <button type="button" class="btn brand" data-m="right">↪️ Turn right</button>
+        <button type="button" class="btn brand" data-m="left">↩️ Turn left</button>
+        <button type="button" class="btn" data-m="around">🔄 Turn around</button>
+      </div>
+      <div class="mmbtns" id="smSide" hidden>
+        <p class="sub" style="width:100%;margin:6px 0 0">We are here! Tell Sora where the shop is.</p>
+        <button type="button" class="btn" data-s="left">It is on your left.</button>
+        <button type="button" class="btn" data-s="right">It is on your right.</button>
+      </div>
+      <div class="smmic"><button class="mic" id="smMic" type="button" aria-label="Speak" aria-pressed="false">🎤</button><span>Tap 🎤 and say the way. <small>e.g. "Go straight. Turn right." / "It is on your left."</small></span></div>
+      <div class="micmsg" id="smMicMsg" aria-live="polite"></div>
+      <div class="row"><button class="small-btn" id="smReset" type="button">↺ Back to START</button></div>
+      <div class="msg" id="smMsg" aria-live="polite"></div>
+    </div>
+    <div class="card win" id="cWin" hidden>
+      <h3>🎉 Great talk!</h3>
+      <p style="margin:8px 0 12px">You answered Sora's questions and showed her the way. You can talk about prices and places in English!</p>
+      <button class="btn brand" data-go="0" type="button">🏠 Back to Home</button>
+    </div>
+    <div class="row"><button class="small-btn" data-go="4">◀ Back to Decide</button></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="p6" class="page about" hidden>
+    <div class="card">
+      <div class="goal"><b>About this activity</b> (교사용 안내)</div>
+      <table>
+        <tr><th>대상·수준</th><td>중학교 3학년, 교과서 수준 (80~100단어 읽기, 간단한 문장으로 말하기)</td></tr>
+        <tr><th>주제 / 토픽</th><td>시장에서 쇼핑하기 / 동대문 문구거리에서 친구 생일 선물 고르기</td></tr>
+        <tr><th>목표 언어 요소</th><td><b>주</b> 비교급·최상급 + because (cheaper than, the most popular) · <b>보조</b> 길 찾기 표현 (Turn right, on your left, next to)</td></tr>
+        <tr><th>읽기·말하기 통합</th><td>미나의 글을 읽고(읽기) → 두 가게 주인에게 영어로 묻고(말하기·듣기) → 지도에 위치 표시 → Decision Card로 정답 하나(mini notebook + panda squishy)를 결정. 가게마다 정보가 달라 묻지 않으면 과제를 끝낼 수 없음.</td></tr>
+        <tr><th>단계</th><td>1 Warm-up(스키마 활성화) · 2 Read · 3 Talk · 4 Decide · 5 Chat(친구 Sora의 질문에 비교급·최상급으로 답하고, 지도에서 Sora에게 길 안내하기)</td></tr>
+        <tr><th>생성형 AI 활용</th><td>활동 설계, 읽기 텍스트(Text A·B·C)와 가게 주인 대화 시나리오, 문항·피드백 문구, 웹페이지 코드를 생성형 AI(Claude)와 함께 만들고 교사가 내용과 수준을 검토했습니다. 완성된 페이지는 AI 서버 연결 없이 학습자 기기에서 실행됩니다. 가게 주인의 답은 미리 설계한 규칙으로 생성됩니다.</td></tr>
+        <tr><th>소리·마이크</th><td>듣기는 브라우저 음성 합성, 말하기는 브라우저 음성 인식(Chrome 권장)을 사용합니다. 마이크가 없으면 타이핑으로 진행합니다.</td></tr>
+      </table>
+    </div>
+  </section>
+</main>
+<footer>Shop names, places and prices are fictional. Map: online map screenshot, for classroom use only.</footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)}, $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function won(n){return n.toLocaleString('en-US')+' won'}
+
+/* ---------- navigation ---------- */
+var done={},started={};
+function go(i){
+  $$('.page').forEach(function(p,k){p.hidden=(k!==i)});
+  $$('#tabs button').forEach(function(b,k){b.classList.toggle('active',k===i)});
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  if(i===0)renderHome();
+  applyGate(i);
+  if(window.memoUpd)window.memoUpd(i);
+  if(window.notesUpd)window.notesUpd(i);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function mark(i){
+  done[i]=true;var b=$$('#tabs button')[i];if(b)b.classList.add('done');
+  if(i>=1&&i<=5&&markDone(i))setTimeout(function(){fx(true)},500);
+}
+$$('[data-go]').forEach(function(b){b.addEventListener('click',function(){go(+b.getAttribute('data-go'))})});
+
+/* ---------- sound (browser voice) ---------- */
+function say(text,keep){
+  try{
+    if(!window.speechSynthesis)return;
+    var vs=speechSynthesis.getVoices().filter(function(v){return /^en[-_]US/i.test(v.lang)});
+    var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.9;
+    if(vs.length)u.voice=vs.filter(function(v){return /natural|online|aria|samantha|google/i.test(v.name)})[0]||vs[0];
+    if(!keep)speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){}
+}
+/* sound effects (made with the browser, no audio files) and celebration */
+var AC=window.AudioContext||window.webkitAudioContext,ac=null,soundOn=true;
+function actx(){if(!ac&&AC){try{ac=new AC()}catch(e){}}if(ac&&ac.state==='suspended'){try{ac.resume()}catch(e){}}return ac}
+['pointerdown','touchstart','click','keydown'].forEach(function(ev){document.addEventListener(ev,actx,{passive:true})});
+function tone(f,t0,d,type,vol){
+  var c=ac;if(!c)return;var o=c.createOscillator(),g=c.createGain();
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.15,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);
+  o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+d+.02);
+}
+function playFx(ok){
+  if(!soundOn)return;var c=actx();if(!c)return;var t=c.currentTime;
+  if(ok){tone(660,t,.12);tone(880,t+.12,.12);tone(1100,t+.24,.22)}
+  else{tone(220,t,.25,'sawtooth',.07);tone(165,t+.2,.3,'sawtooth',.07)}
+}
+function confetti(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50';
+  cv.width=innerWidth;cv.height=innerHeight;document.body.appendChild(cv);
+  var ctx=cv.getContext('2d'),colors=['#e07b00','#ffd23f','#3ec1d3','#7bd389','#9b5de5','#ff9f1c','#ff4d8d'];
+  var ps=[];for(var i=0;i<(reduce?30:140);i++)ps.push({x:cv.width/2+(Math.random()-.5)*120,y:cv.height*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*16-5,s:Math.random()*8+5,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,c:colors[Math.floor(Math.random()*colors.length)]});
+  var pop=el('div','pop','🎉 Great!');document.body.appendChild(pop);
+  var t0=performance.now();
+  (function frame(t){var age=t-t0;ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(function(p){p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(0,1-age/2200);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);ctx.restore()});
+    if(age<2200)requestAnimationFrame(frame);else{cv.remove();pop.remove()}})(t0);
+}
+function fx(ok){
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  playFx(ok);
+  if(ok)confetti();else{var m=$('main');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}
+}
+function cheer(){fx(true)}
+function shake(){fx(false)}
+$('#sfxToggle').addEventListener('click',function(e){soundOn=!soundOn;e.target.textContent=soundOn?'🔔 Sound effects ON':'🔕 Sound effects OFF'});
+
+/* ---------- 1. warm-up ---------- */
+
+var DEF={
+ sticker:['a small picture with glue on the back','I put a sticker on my notebook.','sticker'],
+ pen:['a tool for writing with ink','I write with a blue pen.','gelpen'],
+ notebook:['a book with empty pages for writing','I write notes in my notebook.','notebook'],
+ squishy:['a soft toy you can squeeze','The squishy is soft and fun to play with.','squishy'],
+ keyring:['a small thing you put on a bag or on keys','The keyring is on my bag.','keyring'],
+ price:['how much something costs','What is the price of the pen?'],
+ cheap:['a low price; not expensive','The sticker set is cheap.'],
+ expensive:['a high price; it costs a lot of money','The pencil case is expensive.'],
+ won:['the money we use in Korea','The sticker set is 2,000 won.'],
+ birthday:['the day you were born, every year','Her birthday is on Friday.'],
+ gift:['something you give to a friend','This gift is for you.'],
+ popular:['Many people like it.','The squishy is popular.'],
+ friend:['a person you know and like','Mina is my friend.']
+};
+function showDef(w){
+  var out=$('#defOut'),d=DEF[w.toLowerCase()];out.hidden=false;out.textContent='';
+  if(d&&d[2]){var im=el('img','defimg');im.src='img/'+d[2]+'.jpg';im.alt=w;out.appendChild(im)}
+  out.appendChild(el('b','',w+': '));
+  if(d){out.appendChild(document.createTextNode(d[0]+'. Example: '+d[1]))}
+  else out.appendChild(document.createTextNode('No meaning here yet. Ask your teacher or check a dictionary.'));
+}
+var WEB=[['Things','👝',['sticker','pen','notebook','squishy','keyring']],['Prices','💰',['price','cheap','expensive','won']],['Gifts','🎁',['birthday','gift','popular','friend']]];
+var wSel=null,wPlaced=0,WTOTAL=13;
+function wShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function renderWeb(){
+  var pool=$('#wpool'),web=$('#web'),msg=$('#wMsg');pool.innerHTML='';web.innerHTML='';msg.textContent='';wSel=null;wPlaced=0;$('#defOut').hidden=true;
+  var ins={};
+  WEB.forEach(function(w){
+    var box=el('div','pouch');box.dataset.k=w[0];
+    box.innerHTML='<div class="ph">'+w[1]+'</div><b>'+w[0]+'</b><div class="in"></div>';
+    ins[w[0]]=box.querySelector('.in');
+    box.addEventListener('click',function(){if(wSel)drop(wSel,w[0])});
+    web.appendChild(box);
+  });
+  var all=[];WEB.forEach(function(w){w[2].forEach(function(t){all.push({t:t,k:w[0]})})});
+  function drop(chip,k){
+    var ok=chip._k===k;
+    if(ok){
+      chip.className='wchip placed';chip.style.cssText='';chip.onclick=function(){showDef(chip._t);say(chip._t)};ins[k].appendChild(chip);wSel=null;wPlaced++;
+      showDef(chip._t);say(chip._t);fx(true);
+      msg.textContent=wPlaced===WTOTAL?'':'Yes! '+chip._t+' goes in "'+k+'".';
+      if(wPlaced===WTOTAL){msg.innerHTML='';var f=el('div','model');f.innerHTML='<b>Great!</b> All 13 words are in the pouches. ';var bt=el('button','btn brand','↺ Try again');bt.type='button';bt.addEventListener('click',renderWeb);f.appendChild(bt);msg.appendChild(f)}
+    }else{
+      fx(false);chip.classList.remove('sel');wSel=null;msg.textContent='Not this pouch. Think about "'+chip._t+'" and try again.';
+    }
+  }
+  wShuffle(all).forEach(function(o){
+    var c=el('button','wchip',o.t);c.type='button';c._t=o.t;c._k=o.k;
+    var sx=0,sy=0,moved=false,ghost=null,down=false;
+    c.addEventListener('pointerdown',function(e){if(c.classList.contains('placed'))return;down=true;moved=false;sx=e.clientX;sy=e.clientY;try{c.setPointerCapture(e.pointerId)}catch(x){}});
+    c.addEventListener('pointermove',function(e){
+      if(!down)return;
+      if(!moved&&Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>8){moved=true;ghost=c.cloneNode(true);ghost.classList.add('ghost');document.body.appendChild(ghost);c.style.opacity='.3'}
+      if(moved){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+        var t=document.elementFromPoint(e.clientX,e.clientY),p=t&&t.closest?t.closest('.pouch'):null;
+        Array.prototype.forEach.call(document.querySelectorAll('.pouch'),function(x){x.classList.toggle('over',x===p)})}
+    });
+    function end(e){
+      if(!down)return;down=false;
+      Array.prototype.forEach.call(document.querySelectorAll('.pouch'),function(x){x.classList.remove('over')});
+      if(moved){
+        var t=document.elementFromPoint(e.clientX,e.clientY),p=t&&t.closest?t.closest('.pouch'):null;
+        if(ghost){ghost.remove();ghost=null}c.style.opacity='';
+        if(p)drop(c,p.dataset.k);
+      }else{
+        showDef(o.t);say(o.t);
+        var was=c.classList.contains('sel');
+        Array.prototype.forEach.call(document.querySelectorAll('.wchip.sel'),function(x){x.classList.remove('sel')});
+        if(!was){c.classList.add('sel');wSel=c;msg.textContent='Now tap a pouch (or drag the word).'}else wSel=null;
+      }
+    }
+    c.addEventListener('pointerup',end);
+    c.addEventListener('pointercancel',function(){down=false;if(ghost){ghost.remove();ghost=null}c.style.opacity=''});
+    pool.appendChild(c);
+  });
+}
+renderWeb();
+
+var ITEMS6=[
+  {id:'keyring',name:'keyring',price:3000},{id:'sticker',name:'sticker set',price:1000},{id:'pencilcase',name:'pencil case',price:5000},
+  {id:'notebook',name:'mini notebook',price:2000},{id:'squishy',name:'squishy',price:4000},{id:'gelpen',name:'gel pen set',price:2500}];
+var slots=[null,null,null,null,null,null];
+function rankItem(id){return ITEMS6.filter(function(i){return i.id===id})[0]}
+function mkTag(it){var t=el('div','tag');t.appendChild(el('span','',it.name));t.appendChild(el('b','',won(it.price)));return t}
+function dragTag(node,onTap,onDrop,sel){sel=sel||'.slot';
+  var sx=0,sy=0,moved=false,ghost=null,down=false;
+  node.addEventListener('pointerdown',function(e){down=true;moved=false;sx=e.clientX;sy=e.clientY;try{node.setPointerCapture(e.pointerId)}catch(x){}});
+  node.addEventListener('pointermove',function(e){
+    if(!down)return;
+    if(!moved&&Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>8){moved=true;ghost=node.cloneNode(true);ghost.classList.add('ghost');document.body.appendChild(ghost);node.style.opacity='.3'}
+    if(moved){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+      var dy=e.clientY>window.innerHeight-70?14:(e.clientY<70?-14:0);if(dy)window.scrollBy(0,dy);
+      var t=document.elementFromPoint(e.clientX,e.clientY),p=t&&t.closest?t.closest(sel):null;
+      Array.prototype.forEach.call(document.querySelectorAll(sel),function(x){x.classList.toggle('over',x===p)})}
+  });
+  node.addEventListener('pointerup',function(e){
+    if(!down)return;down=false;
+    Array.prototype.forEach.call(document.querySelectorAll(sel),function(x){x.classList.remove('over')});
+    if(moved){var t=document.elementFromPoint(e.clientX,e.clientY),p=t&&t.closest?t.closest(sel):null;
+      if(ghost){ghost.remove();ghost=null}node.style.opacity='';onDrop(p?+p.dataset.i:-1)}
+    else onTap();
+  });
+  node.addEventListener('pointercancel',function(){down=false;if(ghost){ghost.remove();ghost=null}node.style.opacity=''});
+}
+function drawCards(){
+  var box=$('#cards6'),sb=$('#slots6');box.textContent='';sb.textContent='';
+  ITEMS6.forEach(function(it){
+    var c=el('div','pc');
+    var img=el('img');img.src='img/'+it.id+'.jpg';img.alt=it.name;c.appendChild(img);
+    var cap=el('div','cap'),t=mkTag(it);if(slots.indexOf(it.id)>-1)t.classList.add('used');
+    dragTag(t,function(){var k=slots.indexOf(null);if(k>-1)rkPlace(it.id,k)},function(k){if(k>-1)rkPlace(it.id,k)});
+    cap.appendChild(t);c.appendChild(cap);box.appendChild(c);
+  });
+  slots.forEach(function(id,i){
+    var sl=el('div','slot');sl.dataset.i=i;sl.appendChild(el('span','no',String(i+1)));
+    if(id){var t=mkTag(rankItem(id));
+      dragTag(t,function(){slots[i]=null;$('#rkMsg').textContent='';$('#rkMsg').className='msg';drawCards()},function(k){if(k>-1&&k!==i)rkPlace(id,k,i);});
+      sl.appendChild(t)}
+    sb.appendChild(sl);
+  });
+}
+function rkPlace(id,k,from){
+  var old=slots[k];
+  if(from!=null)slots[from]=old||null;else if(old){}
+  slots[k]=id;
+  drawCards();
+  $('#rkMsg').textContent='';$('#rkMsg').className='msg';
+  if(slots.every(function(x){return x}))checkRank();
+}
+function checkRank(){
+  var sorted=ITEMS6.slice().sort(function(a,b){return a.price-b.price}).map(function(i){return i.id});
+  var ok=slots.every(function(p,i){return p===sorted[i]}),m=$('#rkMsg');
+  if(ok){m.className='msg ok';m.textContent='Great! The sticker set is the cheapest. The pencil case is the most expensive.';$('#noticeBox').hidden=false;mark(1);cheer()}
+  else{m.className='msg bad';m.textContent='Not yet. Look at the prices again. Move the words to change the order.';shake()}
+}
+$('#rkReset').addEventListener('click',function(){slots=[null,null,null,null,null,null];$('#rkMsg').textContent='';$('#rkMsg').className='msg';drawCards()});
+drawCards();
+['b1a','b1b','b2a'].forEach(function(id){var s=$('#'+id);ITEMS6.forEach(function(it){var o=el('option','',it.name);o.value=it.id;s.appendChild(o)})});
+$('#b1b').selectedIndex=1;
+function pr(id){return ITEMS6.filter(function(i){return i.id===id})[0].price}
+$('#b1chk').addEventListener('click',function(){
+  var a=$('#b1a').value,b=$('#b1b').value,c=$('#b1c').value,m=$('#b1msg');
+  if(a===b){m.className='msg bad';m.textContent='Choose two different things.';return}
+  var ok=c==='cheaper'?pr(a)<pr(b):pr(a)>pr(b);
+  m.className='msg '+(ok?'ok':'bad');
+  m.textContent=ok?'Correct! Say it aloud: "The '+$('#b1a').selectedOptions[0].text+' is '+(c==='cheaper'?'cheaper than':'more expensive than')+' the '+$('#b1b').selectedOptions[0].text+'."':'Check the prices again. Is it cheaper or more expensive?';
+  if(ok){fx(true)}
+  if(ok)say('The '+$('#b1a').selectedOptions[0].text+' is '+(c==='cheaper'?'cheaper than':'more expensive than')+' the '+$('#b1b').selectedOptions[0].text);
+});
+$('#b2chk').addEventListener('click',function(){
+  var a=$('#b2a').value,c=$('#b2c').value,m=$('#b2msg');
+  var ok=(c==='cheapest'&&a==='sticker')||(c==='most'&&a==='pencilcase');
+  m.className='msg '+(ok?'ok':'bad');
+  m.textContent=ok?'Correct! Say it aloud: "The '+$('#b2a').selectedOptions[0].text+' is '+(c==='cheapest'?'the cheapest':'the most expensive')+' thing."':'Not yet. Find the cheapest or the most expensive thing in your ranking.';
+  if(ok){fx(true);say('The '+$('#b2a').selectedOptions[0].text+' is '+(c==='cheapest'?'the cheapest':'the most expensive')+' thing')}
+  else fx(false);
+});
+Array.prototype.forEach.call(document.querySelectorAll('.notice li'),function(li){
+  li.tabIndex=0;li.setAttribute('role','button');li.title='Tap to listen';
+  function go(){say(li.textContent)}
+  li.addEventListener('click',go);li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+});
+
+/* ---------- 2. read ---------- */
+var TEXT_C=['Mina is your classmate, and her birthday is next Friday.',
+ 'She likes cute things, and she loves drawing.',
+ 'She has many pens at home, so she does not need new pens.',
+ 'She does not like cards.',
+ 'She wants something to use at school and something fun to play with.',
+ 'Buy one gift at each shop. Spend all of your 9,000 won.',
+ 'Ask which thing is cheaper. Ask: "What is the cheapest thing?" or "What is the most expensive thing?"',
+ 'Mark both shops on the map.',
+ 'You are at the START now.',
+ 'Ask the shop owners about the prices and the way to their shops.'];
+var GLOSS={
+ classmate:['a student in your class','Mina is my classmate.'],birthday:['the day you were born each year','My birthday is in May.'],
+ friday:['the day after Thursday','We have art on Friday.'],cute:['small and nice to look at','The puppy is cute.'],
+ loves:['likes very much','I love pizza.'],drawing:['making pictures with a pen or pencil','She likes drawing.'],
+ pens:['tools for writing with ink','I have three pens.'],need:['must have something','I need a new bag.'],
+ cards:['small flat pieces of paper with pictures','He has many trading cards.'],use:['do something with a thing','I use a pen at school.'],
+ fun:['enjoyable','The game is fun.'],play:['do something for fun','We play with toys.'],exactly:['not more and not less','It is exactly ten o\'clock.'],
+ buy:['give money and get a thing','I buy snacks.'],gifts:['things you give to someone','She likes gifts.'],gift:['a thing you give to someone','This is a gift.'],
+ shop:['a place where you buy things','The shop is open.'],shops:['places where you buy things','Two shops are near.'],owners:['people who have a shop','The owners are kind.'],
+ prices:['how much things cost','The prices are low.'],way:['the road to a place','Show me the way.'],money:['coins and notes you use to buy things','I have no money.'],
+ start:['the place where you begin','We begin at the start.'],home:['the place where you live','I am at home.'],ask:['say a question to someone','Ask the teacher.'],
+ school:['a place where students learn','I go to school.'],many:['a lot of','She has many friends.'],
+ everyone:['all the people','Hello, everyone!'],party:['a time when people meet to eat, play and have fun','We had a birthday party.'],
+ draw:['make a picture with a pen or pencil','I draw cats.'],bus:['a big car for many people','I take the bus to school.'],
+ uncle:["your father's or mother's brother",'My uncle lives in Busan.'],gave:['past of give','She gave me a book.'],never:['not at any time','I never eat spicy food.'],
+ drawer:['a part of a desk where you keep things','My pens are in the drawer.'],soft:['not hard; nice to touch','The pillow is soft.'],
+ softer:['more soft','This toy is softer than that toy.'],toys:['things children play with','He has many toys.'],pillow:['a soft thing for your head in bed','I sleep with a pillow.'],
+ important:['very necessary','Health is important.'],cousin:["the child of your uncle or aunt",'My cousin is ten.'],tips:['small, useful pieces of advice','Here are some tips.'],
+ market:['a place where many shops sell things','We went to the market.'],stores:['big shops','The stores are open.'],expensive:['costing a lot of money','The bag is expensive.'],
+ cheaper:['costing less money','This pen is cheaper than that pen.'],cheapest:['costing the least money','It is the cheapest pen.'],others:['the other things or people','Some are big. Others are small.'],
+ visit:['go to see a place or a person','I visit my uncle.'],popular:['liked by many people','Pizza is popular.'],usually:['most of the time','I usually walk to school.'],
+ choose:['pick one thing','Choose a color.'],always:['every time','He is always kind.'],lost:['not knowing where you are','I am lost.'],
+ excuse:['a polite word before you ask something','Excuse me, where is the station?'],better:['more good','This is better than that.'],
+ small:['not big','A mouse is small.'],happy:['feeling good','I am happy today.'],coming:['going to a place where the speaker is','Thank you for coming!'],
+ last:['the one before this one','Last year I was ten.'],year:['twelve months','This year I am fifteen.'],morning:['the early part of the day','I get up in the morning.'],
+ big:['large','It is a big house.'],think:['use your mind','Think about the question.'],
+ either:['also (used after a not sentence)','I do not like it, either.'],idea:['a thought or a plan','That is a good idea.'],heard:['past of hear: learned by listening','I heard a song.'],tell:['say something to someone','Please tell me.'],
+ owner:['a person who has a shop','The owner is kind.'],mission:['a job that you must do','Your mission is to find a gift.'],messages:['written words that you send to someone','I got a message.']
+};
+
+var TEXT_1=["Hi, there! My birthday is next Friday. I am not having a big party, but I want a small, happy day with my friends.",
+ "This year I want something small and cute because I draw on the bus every morning. Last year my uncle gave me a card, but I never used it. A gift that I can use is better than a gift in a drawer. I have many pens at home, so I do not need new pens.",
+ "The most important thing for me is fun! I love soft toys. They are softer than any pillow. Thank you for coming!",
+ "Love, Mina",
+ "P.S. Please do not buy something big. My room is small!"];
+var SMS=[
+ {w:'in',t:"Hi! I'm Jun, Mina's cousin. I heard you are going to Mina's birthday party.",tm:'4:12 PM'},
+ {w:'in',t:"Why don't you go to the Changsin market? I know it well, so here are my four tips.",tm:'4:12 PM'},
+ {w:'out',t:"Great idea! Please tell me.",tm:'4:13 PM'},
+ {w:'in',t:"1. Big stores are usually more expensive than market shops. Visit two or three shops because some shops are cheaper than others.",tm:'4:14 PM'},
+ {w:'in',t:"2. Ask the owner, \"What is the most popular thing in your shop?\" Popular things are usually good gifts because many people choose them.",tm:'4:14 PM'},
+ {w:'in',t:"3. The cheapest thing is not always the best. The most expensive thing is not always the best, either. Think about Mina first.",tm:'4:15 PM'},
+ {w:'in',t:"4. If you are lost, ask the way: \"Excuse me, how can I get to the shop?\"",tm:'4:15 PM'}];
+var TEXT_2=SMS.map(function(m){return m.t});
+var TLF_PH=['better than','softer than','more expensive than','cheaper than','the most important','the most popular','the most expensive','the cheapest'];
+function fillTokens(p,text){
+  var toks=text.split(' '),words=[];
+  toks.forEach(function(tk,ti){
+    var m=tk.match(/^([^A-Za-z0-9]*)([A-Za-z0-9'’-]+)([^A-Za-z0-9]*)$/);
+    if(m&&!/^\d+$/.test(m[2])){
+      if(m[1])p.appendChild(document.createTextNode(m[1]));
+      var w=el('span','w',m[2]);w.tabIndex=0;w.setAttribute('role','button');p.appendChild(w);words.push({sp:w,lc:m[2].toLowerCase()});
+      if(m[3])p.appendChild(document.createTextNode(m[3]));
+    }else{p.appendChild(document.createTextNode(tk))}
+    if(ti<toks.length-1)p.appendChild(document.createTextNode(' '));
+  });
+  TLF_PH.forEach(function(ph){
+    var parts=ph.split(' ');
+    for(var i=0;i+parts.length<=words.length;i++){
+      if(parts.every(function(pt,k){return words[i+k].lc===pt}))for(var k=0;k<parts.length;k++)words[i+k].sp.classList.add('tlf');
+    }
+  });
+}
+function renderPart(id,paras){
+  var box=$('#'+id);box.textContent='';
+  paras.forEach(function(para){var p=el('p');if(/^Love, /.test(para))p.className='sign';fillTokens(p,para);box.appendChild(p)});
+}
+function renderSMS(id,msgs){
+  var box=$('#'+id);box.textContent='';
+  var d=el('div','day');d.innerHTML='<b>Monday</b> 4:12 PM';box.appendChild(d);
+  msgs.forEach(function(m){
+    var w=el('div','msg1 '+m.w),b=el('div','bub');fillTokens(b,m.t);w.appendChild(b);w.appendChild(el('div','tm',m.tm));box.appendChild(w);
+  });
+}
+renderPart('rd1',TEXT_1);renderSMS('rd2',SMS);(function(){var box=$('#rd3');box.textContent='';
+  function lab(t){box.appendChild(el('div','mlab',t))}
+  TEXT_C.forEach(function(t,i){
+    if(i===0)lab('📖 THE STORY');
+    if(i===5)lab('⭐ YOUR RULES');
+    if(i===8)lab('🚀 GO!');
+    var p=el('p',i<5?'mstory':i<8?'rule':'go');fillTokens(p,t);box.appendChild(p);
+  });
+})();
+(function(){
+  function help(w){
+    $$('.reading .w.sel').forEach(function(x){x.classList.remove('sel')});w.classList.add('sel');
+    var word=w.textContent.replace(/[^A-Za-z']/g,''),g=GLOSS[word.toLowerCase()],out=$('#wordOut');
+    var host=w.closest('.card');host.appendChild(out);
+    out.hidden=false;out.textContent='';
+    out.appendChild(el('b','',word+': '));
+    if(g){out.appendChild(document.createTextNode(g[0]+'. Example: '+g[1]))}
+    else out.appendChild(document.createTextNode('You know this word. Try to read the whole sentence again.'));
+    say(word);
+  }
+  ['rd1','rd2','rd3'].forEach(function(id){
+    var box=$('#'+id);
+    box.addEventListener('click',function(e){if(e.target.classList.contains('w'))help(e.target)});
+    box.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('w')){e.preventDefault();help(e.target)}});
+  });
+  var TX={1:TEXT_1,2:TEXT_2,3:TEXT_C};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rd]'),function(b){b.addEventListener('click',function(){say(TX[b.dataset.rd].join(' ').replace(/\b\d\. /g,'').replace(/^Love, Mina$/,'Love, Mina'))})});
+  function kpUpdate(){if(rqCount()===RQ.length)Array.prototype.forEach.call(document.querySelectorAll('#p2 .goRow'),function(r){r.hidden=false})}
+  $('#kpBtn').addEventListener('click',function(){
+    ['rd1','rd2','rd3'].forEach(function(id){$('#'+id).classList.add('hl')});
+    kpUpdate();
+    $('#rd1').closest('.card').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+})();
+
+/* ---- reading questions: Top-down / Bottom-up / Inferential ---- */
+var RQ=[
+ {id:'T1',part:'Top-down',cls:'td',q:'Look at the photo and the title: "Mina\'s Birthday". You will read a letter and some text messages. What will you read about?',
+  opts:['Planning a birthday party for Mina','Choosing a birthday gift for a friend','Selling things at a market'],ans:[1],
+  hint:'Look at the title and the market photo. Who is shopping? What are they looking for?',exp:'The title is "Mina\'s Birthday" and the photo shows a market. You will read about finding a gift for Mina.'},
+ {id:'T2',part:'Top-down',cls:'td',q:'Why did Jun send these text messages?',
+  opts:['To invite you to Mina\'s party','To ask what Mina likes','To give shopping advice'],ans:[2],
+  hint:'Look at "here are my four tips".',exp:'Jun gives four tips for shopping in the market.'},
+ {id:'T3',part:'Top-down',cls:'td',q:'Which is the best title for Mina\'s letter?',
+  opts:['Mina\'s Big Birthday Party','A Small Happy Day with Friends','A Birthday Gift from My Uncle'],ans:[1],
+  hint:'What is the main idea? Mina wants a small, happy day.',exp:'Mina says she wants "a small, happy day with my friends".'},
+ {id:'T4',part:'Top-down',cls:'td',q:'How are Mina\'s letter and Jun\'s text messages connected?',
+  opts:['Mina asks Jun for help, and Jun says no.','Jun sends Mina some tips for her birthday party.','Mina shows what she likes, and Jun gives you tips for finding a gift for her.'],ans:[2],
+  hint:'Who is Jun talking to? Look at "I heard you are going to Mina\'s birthday party."',exp:'Jun writes to you, a friend of Mina. His tips help you choose a gift that fits what Mina likes.'},
+ {id:'B1',part:'Bottom-up',cls:'bu',q:'Which things does Mina like? (Choose all.)',multi:true,
+  opts:['cute things','drawing','soft toys','cards','big parties'],ans:[0,1,2],
+  hint:'Find "cute", "draw" and "soft toys" in the text. Mina never used her card. She is not having a big party.',exp:'Mina likes cute things, drawing and soft toys.'},
+ {id:'B2',part:'Bottom-up',cls:'bu',q:'Which sentence is NOT true?',
+  opts:['Mina\'s birthday is next Friday.','Mina is going to have a big party.','Her uncle gave her a card last year.','Mina has many pens at home.'],ans:[1],
+  hint:'Check each sentence with Mina\'s letter. Read the first paragraph again.',exp:'Mina says: "I am not having a big party." She wants "a small, happy day with my friends."'},
+ {id:'B3',part:'Bottom-up',cls:'bu',q:'In Jun\'s first tip, he compares big stores and market shops. Complete his sentence: "Big stores are usually ______ market shops."',
+  opts:['more expensive than','the most expensive','expensive than'],ans:[0],
+  hint:'Look at Jun\'s text message, tip 1. We compare two things. Use the comparative and "than".',exp:'Jun says: "Big stores are usually more expensive than market shops." Two things: "more expensive than". "The most expensive" is for three or more things.'},
+ {id:'B4',part:'Bottom-up',cls:'bu',q:'Which reasons does Mina give for wanting something small? (Choose all.)',multi:true,
+  opts:['She draws on the bus every morning.','Her room is small.','She has a small bag.','She does not have much money.'],ans:[0,1],
+  hint:'Look for two places in her letter: the second paragraph and the P.S. at the end.',exp:'She draws on the bus every morning, and her room is small (P.S.).'},
+ {id:'I1',part:'Inferential',cls:'inf',q:'Last year Mina never used her uncle\'s card. What can you guess?',
+  opts:['She wants a gift that she can use.','She was angry with her uncle.','She likes cards very much.'],ans:[0],
+  hint:'Read: "A gift that I can use is better than a gift in a drawer."',exp:'She did not use the card, so she wants a gift that she can really use.'},
+ {id:'I2',part:'Inferential',cls:'inf',q:'Jun says, "The cheapest thing is not always the best. The most expensive thing is not always the best, either." What does he mean?',
+  opts:['A good gift is not decided only by the price.','Cheap gifts are better than expensive gifts.','The best gift is always the most expensive one.'],ans:[0],
+  hint:'Jun says the cheapest and the most expensive things are both not always the best. Then he says: "Think about Mina first."',exp:'Price does not decide a good gift. A good gift fits Mina.'},
+ {id:'I3',part:'Inferential',cls:'inf',q:'Which pair of gifts will Mina probably like best?',
+  opts:['a small cute notebook and a soft toy','a photo card album and a new pen set','a big bag and a card pack'],ans:[0],
+  hint:'She draws on the bus, loves soft toys, never used the card, and does not need new pens.',exp:'She needs something small for drawing, and she loves soft toys. A card stayed in a drawer, and she has many pens.'},
+ {id:'I4',part:'Inferential',cls:'inf',q:'You see a trading card pack that is very popular among your friends. It is the most expensive thing in the shop. What would Mina and Jun probably say?',
+  opts:['"Do not buy it. Mina never used her card, and the most expensive thing is not always the best."','"Buy it. Trading cards are very popular these days."','"Buy it. Mina loves trading card packs, and her room is small."'],ans:[0],
+  hint:'Use both texts. Mina: "I never used it" (the card in a drawer). Jun: "The most expensive thing is not always the best, either." Jun says popular things are "usually" good gifts, not always.',exp:'Mina did not use her card, and Jun says the most expensive thing is not always the best. A popular gift is not always right for Mina.'}
+];
+var rqDone={};
+function rqShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function rqCount(){return Object.keys(rqDone).length}
+function buildQ(Q,host,onDone){
+  var c=el('div','qc'),pt=el('div','qpart '+Q.cls,Q.part);c.appendChild(pt);c.appendChild(el('h3','',Q.q));
+  var wrap=el('div','qopts'),fb=el('div','qfb'),sel={},btns=[];
+  var ordered=Q.opts.map(function(t,i){return {t:t,i:i}});
+  if(Q.multi)ordered=rqShuffle(ordered);
+  else{var wrongs=rqShuffle(ordered.filter(function(o){return Q.ans.indexOf(o.i)<0})),rights=ordered.filter(function(o){return Q.ans.indexOf(o.i)>-1});ordered=wrongs.concat(rights)}
+  ordered.forEach(function(o){
+    var b=el('button','qopt',o.t);b.type='button';b._i=o.i;btns.push(b);
+    b.addEventListener('click',function(){
+      if(c.classList.contains('done'))return;
+      if(Q.multi){sel[o.i]=!sel[o.i];b.classList.toggle('sel',!!sel[o.i]);return}
+      finish([o.i]);
+    });
+    wrap.appendChild(b);
+  });
+  c.appendChild(wrap);
+  function finish(chosen){
+    var ok=chosen.length===Q.ans.length&&chosen.every(function(x){return Q.ans.indexOf(x)>-1});
+    if(ok){
+      c.classList.add('done');btns.forEach(function(b){b.disabled=true;b.classList.remove('sel');if(Q.ans.indexOf(b._i)>-1)b.classList.add('good')});
+      fb.className='qfb msg ok';fb.textContent='✔ Correct! '+Q.exp;fx(true);rqDone[Q.id]=true;onDone&&onDone();
+    }else{
+      btns.forEach(function(b){if(chosen.indexOf(b._i)>-1&&!Q.multi)b.classList.add('bad')});
+      fb.className='qfb msg bad';fb.textContent='Not yet. Hint: '+Q.hint;fx(false);
+    }
+  }
+  if(Q.multi){var ck=el('button','btn brand','Check');ck.type='button';ck.style.marginTop='8px';ck.addEventListener('click',function(){var ch=Object.keys(sel).filter(function(k){return sel[k]}).map(Number);if(!ch.length){fb.className='qfb msg bad';fb.textContent='Choose at least one.';return}finish(ch)});c.appendChild(ck)}
+  c.appendChild(fb);host.appendChild(c);return c;
+}
+(function(){
+  var main=$('#rdMain'),list=$('#qList');
+  function prog(){var n=rqCount()-(rqDone.T1?1:0);$('#qProg').textContent='Questions: '+n+' / '+(RQ.length-1)+(n===RQ.length-1?' ✔':'')}
+  buildQ(RQ[0],$('#qTD1'),function(){main.hidden=false;setTimeout(function(){main.scrollIntoView({behavior:'smooth',block:'start'})},300)});
+  var shown='';
+  RQ.slice(1).forEach(function(Q){
+    if(Q.part!==shown){shown=Q.part;list.appendChild(el('h3','',{ 'Top-down':'A. Top-down: the big idea','Bottom-up':'B. Bottom-up: words and details','Inferential':'C. Inferential: read between the lines'}[Q.part]));}
+    buildQ(Q,list,function(){prog();if(rqCount()===RQ.length)showRecap()});
+  });
+  prog();
+  function showRecap(){mark(2);$('#goMarket').hidden=false}
+  /* Mina's profile */
+  var PF=[['Mina likes…',['cute things','sports','loud music']],['Mina does not like…',['cards','soft toys','drawing']],['Mina does not need…',['new pens','a new bag','a toy']],
+    ['Mina wants…',['something to use at school and something fun to play with','two big gifts for her room','only things to eat']],['The budget is…',['9,000 won','8,000 won','10,000 won']]];
+  var pfBox=$('#pfRows'),pfSel=[];
+  PF.forEach(function(r,i){
+    var row=el('div','pfrow');row.appendChild(el('span','',r[0]));
+    var sl=el('select');sl.appendChild(new Option('— choose —',''));rqShuffle(r[1].map(function(t,k){return {t:t,k:k}})).forEach(function(o){sl.appendChild(new Option(o.t,o.k))});
+    row.appendChild(sl);pfBox.appendChild(row);pfSel.push({row:row,sl:sl});
+  });
+  $('#pfCheck').addEventListener('click',function(){
+    var bad=0;pfSel.forEach(function(p){var ok=p.sl.value==='0';p.row.className='pfrow '+(ok?'ok':'bad');if(!ok)bad++});
+    var m=$('#pfMsg');
+    if(bad){m.className='msg bad';m.textContent=bad+' line'+(bad>1?'s are':' is')+' not right. Read the text again.';fx(false)}
+    else{m.className='msg ok';m.textContent='Great! Now you know Mina. Ask the shop owners!';fx(true);pfSel.forEach(function(p){p.sl.disabled=true});$('#pfCheck').hidden=true;
+      var L=['<b>Mina</b> likes cute things, drawing and soft toys','She does <b>not</b> like cards','She does <b>not</b> need new pens','She wants something to <b>use</b> at school + something <b>fun</b> to play with','Budget: exactly <b>9,000 won</b>'];
+      function memoHTML(){return '<span class="tape"></span><div class="mt">📝 My memo about Mina</div><ul>'+L.map(function(x){return '<li><span class="ck">✔</span>'+x+'</li>'}).join('')+'</ul>'}
+      var card=$('#pfCard');card.innerHTML='<div class="memohead"><h2>📝 My memo about Mina ✔ <span class="opt">(optional)</span></h2><span class="memonote">Open it anytime with the 📝 button.</span></div><div class="memo">'+memoHTML()+'</div>';
+      var fab=el('button','','📝 My memo');fab.id='memoFab';fab.type='button';
+      var pop=el('div','memo small');pop.id='memoPop';pop.hidden=true;pop.innerHTML=memoHTML();
+      fab.addEventListener('click',function(){pop.hidden=!pop.hidden});
+      document.body.appendChild(pop);document.body.appendChild(fab);
+      window.memoUpd=function(i){var on=(i===3||i===4);fab.hidden=!on;if(!on)pop.hidden=true};
+      window.memoUpd(3);
+    }
+  });
+})();
+
+/* ---------- 3. talk: shop owners (rule-based, no internet needed) ---------- */
+var SHOPS={
+ happy:{name:'Happy Stationery',owner:'Mr. Han',pin:'H',greet:'Welcome to Happy Stationery! How can I help you?',
+  items:[
+   {id:'sticker',name:'sticker set',price:2000,note:'It is the cheapest thing in my shop.',re:/sticker/},
+   {id:'gelpen',name:'gel pen set',price:3500,note:'You can write with colorful pens.',re:/gel\s*pen|pens?\b/},
+   {id:'notebook',name:'mini notebook',price:3500,note:'It is smaller than a school notebook, so it is easy to carry.',re:/note\s*book|notebook/},
+   {id:'catsq',name:'cat squishy',price:4000,note:'It is soft and fun to play with.',re:/cat|squishy|squishies/},
+   {id:'album',name:'photo card album',price:4500,note:'It is the most expensive thing in my shop.',re:/album|photo/}],
+  other:/key\s*ring|panda|pencil\s*case|highlighter|trading|card pack/,
+  superlative:{cheapest:'sticker',expensive:'album',popular:null},
+  dir:'Start at the north entrance. Go straight to the crossroad. Turn right. Go straight and pass Changsin Toys and Gyeongyeong Art. My shop is on your right, before Taechang Stationery. It is across from Dongwon Toys.',
+  truth:{x:300/970,y:268/764}},
+ star:{name:'Star Toys',owner:'Ms. Seo',pin:'S',greet:'Hello, friend! Welcome to Star Toys. What do you want to know?',
+  items:[
+   {id:'cardpack',name:'trading card pack',price:3000,note:'It is three thousand won for one pack.',re:/trading|card/},
+   {id:'keyring',name:'star keyring',price:2500,note:'It is cheaper than the card pack, and it looks cool on a bag.',re:/key\s*ring|keyring/},
+   {id:'pandasq',name:'panda squishy',price:5500,note:'It is bigger and softer than other squishies.',re:/panda|squishy|squishies/},
+   {id:'pencilcase',name:'pencil case',price:4500,note:'You can put pens and erasers in it.',re:/pencil\s*case|case/},
+   {id:'highlighter',name:'highlighter set',price:3000,note:'It has five colors.',re:/highlight/},
+   {id:'notebook',name:'mini notebook',price:4000,note:'It has a hard cover.',re:/note\s*book|notebook/}],
+  other:/sticker|gel\s*pen|cat squishy|album|photo/,
+  superlative:{cheapest:'keyring',expensive:'pandasq',popular:'pandasq'},
+  dir:'Start at the north entrance. Go straight to the crossroad. Turn left at E-Tech. Go straight. My shop is on your left, next to Hakchang Stationery. It is across from World Korea.',
+  truth:{x:740/970,y:376/764}}
+};
+function itemById(k,id){return SHOPS[k].items.filter(function(i){return i.id===id})[0]}
+function findItems(k,t){
+  var found=[];
+  SHOPS[k].items.forEach(function(it){var m=t.match(it.re);if(m)found.push({it:it,pos:m.index})});
+  found.sort(function(a,b){return a.pos-b.pos});
+  var out=[];found.forEach(function(f){if(out.indexOf(f.it)<0)out.push(f.it)});
+  return out;
+}
+function listNames(a){var n=a.map(function(i){return i.name});return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1]}
+function reply(k,raw){
+  var s=SHOPS[k],t=raw.toLowerCase().replace(/[?!.,]/g,' ').replace(/\s+/g,' ').trim();
+  if(/[ㄱ-힣]/.test(raw))return 'Please try English! For example: "How much is the ...?"';
+  if(/\b(hello|hi|hey|good morning|good afternoon)\b/.test(t)&&t.split(' ').length<=4)return 'Hello! How can I help you?';
+  if(/\b(thank|thanks|bye|goodbye)\b/.test(t))return "You're welcome! Have a nice day.";
+  if(/\bwhere\b|\bway\b|get to|direction|how (do|can) i (get|go)|location|find your shop/.test(t))return s.dir;
+  if(s.other.test(t))return 'Sorry, we do not sell that here.';
+  var items=findItems(k,t);
+  var sup=s.superlative;
+  if(/most expensive|expensive thing|priciest|biggest price/.test(t)&&items.length===0){var x=itemById(k,sup.expensive);return 'The '+x.name+' is the most expensive thing in my shop. It is '+won(x.price)+'.'}
+  if(/cheapest|least expensive|lowest price|most cheap/.test(t)&&items.length===0){var y=itemById(k,sup.cheapest);return 'The '+y.name+' is the cheapest thing in my shop. It is '+won(y.price)+'.'}
+  if(/popular|best seller|everybody like/.test(t)&&items.length===0){
+    if(sup.popular){var z=itemById(k,sup.popular);return 'The '+z.name+' is the most popular thing in my shop.'}
+    return 'Hmm, I do not have a most popular thing today. But the sticker set is the cheapest.';
+  }
+  if(items.length>=2&&/cheaper|more expensive|cheap|expensive|which|better|or\b/.test(t)){
+    var a=items[0],b=items[1];
+    if(a.price===b.price)return 'The '+a.name+' and the '+b.name+' are the same price. Both are '+won(a.price)+'.';
+    var lo=a.price<b.price?a:b,hi=lo===a?b:a;
+    var tail=/more expensive|expensive/.test(t)&&!/cheaper|cheap/.test(t)?'The '+hi.name+' is more expensive than the '+lo.name+'.':'The '+lo.name+' is cheaper than the '+hi.name+'.';
+    return 'The '+lo.name+' is '+won(lo.price)+', and the '+hi.name+' is '+won(hi.price)+'. '+tail;
+  }
+  if(items.length>=1&&/how much|price|cost|won/.test(t)||(items.length>=1&&t.split(' ').length<=3)){
+    var std=/^how much (is|are) (the|a|an) /.test(t);
+    var parts=items.map(function(i){return 'The '+i.name+' is '+won(i.price)+'.'});
+    var pre=(!std&&items.length===1)?'You want to know: "How much is the '+items[0].name+'?" ':'';
+    return pre+parts.join(' ');
+  }
+  if(items.length>=1){var q=items[0];return 'The '+q.name+'? '+(q.note||'')+' It is '+won(q.price)+'.'}
+  if(/what do you (sell|have)|things|items|menu|sell|have\b/.test(t))return 'We have the '+listNames(s.items)+'.';
+  if(/\bbuy\b|should|recommend|best for/.test(t))return 'It depends on what you like. Ask me about the things in my shop.';
+  return 'Sorry, can you say that again? For example: "How much is the ...?" or "Where is your shop?"';
+}
+var T={happy:{sell:false,price:false,comp:false,sup:false,dir:false},star:{sell:false,price:false,comp:false,sup:false,dir:false},map:false};
+function drawTracker(){
+  var tr=$('#tracker');tr.textContent='';
+  function both(f){return (T.happy[f]?1:0)+(T.star[f]?1:0)}
+  function lb(t,f){return t+' ('+both(f)+'/2 shops)'}
+  var items=[
+   [lb('Ask a price — "How much is the…?"','price'),both('price')===2,false],
+   [lb('⭐ (Required expression) Compare two things — "Which is cheaper, … or …?"','comp'),both('comp')===2,true],
+   [lb('⭐ (Required expression) Ask about the cheapest or the most expensive — "What is the cheapest thing?"','sup'),both('sup')===2,true],
+   [lb('Ask the way — "Where is your shop?"','dir'),both('dir')===2,false],
+   ['⭐ (Required) Mark both shops on the map and check',T.map,true]];
+  var req=items.filter(function(x){return x[2]}),n=req.filter(function(x){return x[1]}).length,N=req.length;
+  tr.appendChild(el('b','','Mission checklist: '+n+' of '+N+' required done'));
+  var bar=el('div','trbar');var i=el('i');i.style.width=(n/N*100)+'%';bar.appendChild(i);tr.appendChild(bar);
+  var ul=el('ul');items.forEach(function(x){ul.appendChild(el('li',x[1]?'ok':'',(x[2]?(x[1]?'✅ ':'⬜ '):(x[1]?'✔ ':'• '))+x[0]))});tr.appendChild(ul);
+  if(n===N){tr.appendChild(el('div','','Great! You finished the required parts. Go to Decide!'));mark(3)}
+  [['happy','#avH'],['star','#avS']].forEach(function(p){var t=$(p[1]+' .oktick'),q=T[p[0]];if(t)t.hidden=!(q.comp&&q.sup)});
+}
+var shownWords={happy:false,star:false};
+var noted={happy:[],star:[]};
+function drawNotes(){
+  var box=$('#autoNotes');box.textContent='';
+  ['happy','star'].forEach(function(k){
+    var col=el('div','ncol');
+    col.appendChild(el('div','nh',SHOPS[k].name));
+    if(!noted[k].length&&!heardDir[k])col.appendChild(el('div','ne','—'));
+    noted[k].forEach(function(id){var it=itemById(k,id),d=el('div','nl');d.innerHTML=it.name+': <b>'+won(it.price)+'</b>';col.appendChild(d)});
+    if(heardDir[k]){
+      col.appendChild(el('div','nh nway','📍 The way'));
+      heardDir[k].split(/(?<=\.)\s+/).forEach(function(t){col.appendChild(el('div','nl nd',t))});
+    }
+    box.appendChild(col);
+  });
+}
+function recordPrices(k,a){
+  SHOPS[k].items.forEach(function(it){if(a.indexOf(it.name)>-1&&a.indexOf(won(it.price))>-1&&noted[k].indexOf(it.id)<0)noted[k].push(it.id)});
+  drawNotes();
+}
+var cur=null,logs={happy:[{who:'owner',text:SHOPS.happy.greet}],star:[{who:'owner',text:SHOPS.star.greet}]},asked={happy:0,star:0},heardDir={happy:'',star:''};
+/* original cartoon owners (inline SVG) */
+function avatarSVG(k){
+  var skin='#f7c9a0';
+  if(k==='sora')return '<svg viewBox="0 0 120 120" role="img" aria-label="Sora, a friend of Mina"><circle cx="60" cy="60" r="58" fill="#fde8ef"/><path d="M20 120c0-26 18-38 40-38s40 12 40 38z" fill="#e8590c"/><rect x="52" y="76" width="16" height="14" rx="5" fill="'+skin+'"/><path d="M86 40c14 4 18 24 8 40-4-14-8-22-14-30z" fill="#2b1d18"/><ellipse cx="60" cy="52" rx="25" ry="28" fill="'+skin+'"/><path d="M34 50c-3-24 11-35 26-35s29 11 26 35c-4-12-12-18-26-18S38 38 34 50z" fill="#2b1d18"/><path d="M36 38c8-14 40-14 48 0" stroke="#ff6b9d" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="50" cy="56" r="3.2" fill="#3b2b24"/><circle cx="70" cy="56" r="3.2" fill="#3b2b24"/><path d="M44 49q6-4 12 0M64 49q6-4 12 0" stroke="#3b2b24" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M50 67q10 10 20 0" stroke="#c0392b" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="43" cy="64" r="4.5" fill="#f4a09a" opacity=".65"/><circle cx="77" cy="64" r="4.5" fill="#f4a09a" opacity=".65"/></svg>';
+  if(k==='happy')return '<svg viewBox="0 0 120 120" role="img" aria-label="Mr. Han, owner of Happy Stationery"><circle cx="60" cy="60" r="58" fill="#e6f4ea"/><path d="M20 120c0-26 18-38 40-38s40 12 40 38z" fill="#2f9e6b"/><rect x="46" y="96" width="28" height="24" rx="4" fill="#fff" opacity=".9"/><path d="M52 104h16M52 110h12" stroke="#2f9e6b" stroke-width="3" stroke-linecap="round"/><rect x="52" y="76" width="16" height="14" rx="5" fill="'+skin+'"/><ellipse cx="60" cy="52" rx="25" ry="28" fill="'+skin+'"/><path d="M34 46c0-20 12-28 26-28s26 8 26 28c-5-9-12-14-26-14S39 37 34 46z" fill="#3b2b24"/><circle cx="50" cy="54" r="8" fill="none" stroke="#3b2b24" stroke-width="2.5"/><circle cx="70" cy="54" r="8" fill="none" stroke="#3b2b24" stroke-width="2.5"/><path d="M58 54h4" stroke="#3b2b24" stroke-width="2.5"/><circle cx="50" cy="55" r="2.6" fill="#3b2b24"/><circle cx="70" cy="55" r="2.6" fill="#3b2b24"/><path d="M50 68q10 9 20 0" stroke="#a5453a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="43" cy="64" r="4" fill="#f4a09a" opacity=".6"/><circle cx="77" cy="64" r="4" fill="#f4a09a" opacity=".6"/></svg>';
+  return '<svg viewBox="0 0 120 120" role="img" aria-label="Ms. Seo, owner of Star Toys"><circle cx="60" cy="60" r="58" fill="#e8ecfb"/><path d="M20 120c0-26 18-38 40-38s40 12 40 38z" fill="#3b5bc4"/><path d="M60 98l3.5 7.2 7.9 1.1-5.7 5.5 1.4 7.8-7.1-3.7-7.1 3.7 1.4-7.8-5.7-5.5 7.9-1.1z" fill="#ffd23f"/><rect x="52" y="76" width="16" height="14" rx="5" fill="'+skin+'"/><circle cx="60" cy="22" r="11" fill="#5a3326"/><ellipse cx="60" cy="52" rx="25" ry="28" fill="'+skin+'"/><path d="M34 52c-2-24 12-34 26-34s28 10 26 34c-3-12-10-20-26-20S37 40 34 52z" fill="#5a3326"/><path d="M85 30l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z" fill="#ffd23f"/><circle cx="50" cy="56" r="3.2" fill="#3b2b24"/><circle cx="70" cy="56" r="3.2" fill="#3b2b24"/><path d="M44 49q6-5 12 0M64 49q6-5 12 0" stroke="#3b2b24" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M50 67q10 10 20 0" stroke="#c0392b" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="43" cy="64" r="4.5" fill="#f4a09a" opacity=".65"/><circle cx="77" cy="64" r="4.5" fill="#f4a09a" opacity=".65"/></svg>';
+}
+Array.prototype.forEach.call(document.querySelectorAll('.avt[data-av]'),function(n){n.innerHTML=avatarSVG(n.getAttribute('data-av'))});
+function drawLog(){
+  var box=$('#log');box.textContent='';if(!cur)return;
+  logs[cur].forEach(function(m){
+    var r=el('div','crow '+(m.who==='me'?'me':'owner')),b=el('div','bub');
+    if(m.who==='owner'){
+      var av=el('span','avt');av.innerHTML=avatarSVG(cur);r.appendChild(av);
+      b.appendChild(el('span','nm',SHOPS[cur].owner));b.appendChild(document.createTextNode(m.text));
+      var sp=el('button','spk','🔊');sp.type='button';sp.setAttribute('aria-label','Listen');sp.addEventListener('click',function(){say(m.text)});b.appendChild(sp);
+    } else b.textContent=m.text;
+    r.appendChild(b);box.appendChild(r);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+function lastOwner(){var l=logs[cur];for(var i=l.length-1;i>=0;i--)if(l[i].who==='owner')return l[i].text;return ''}
+function putWord(w){
+  var i=$('#chatIn'),v=i.value;
+  if(v.indexOf('...')>-1)i.value=v.replace('...',w);
+  else if(!v.trim())i.value='How much is the '+w+'?';
+  else i.value=v.replace(/\s*\?*$/,'')+' '+w;
+  i.focus();
+}
+function drawWords(){
+  var box=$('#words');if(!cur||!shownWords[cur]){box.hidden=true;return}
+  var w=$('#wbtns');w.textContent='';
+  SHOPS[cur].items.forEach(function(it){var b=el('button','',it.name);b.type='button';b.addEventListener('click',function(){putWord(it.name)});w.appendChild(b)});
+  box.hidden=false;
+}
+function drawHeard(){
+  var h=$('#heard');h.textContent='';
+  ['happy','star'].forEach(function(k){
+    var d=el('div'),t=heardDir[k];
+    d.innerHTML='<b>'+SHOPS[k].pin+' · '+SHOPS[k].owner+':</b> ';
+    if(t)d.appendChild(document.createTextNode(t));else d.appendChild(el('span','no','Not yet. Ask "Where is your shop?"'));
+    h.appendChild(d);
+  });
+}
+['What do you sell?','How much is the ...?','Which is cheaper, the ... or the ...?','Is the ... more expensive than the ...?','What is the cheapest thing?','What is the most expensive thing?','What is the most popular thing?','Where is your shop?'].forEach(function(c){
+  var b=el('button',/cheaper|more expensive|cheapest|most/.test(c)?'tlfchip':'',c);b.type='button';b.addEventListener('click',function(){var i=$('#chatIn');i.value=c;i.focus()});$('#chips').appendChild(b)});
+function switchShop(k){
+  cur=k;
+  $('#avH').setAttribute('aria-pressed',String(k==='happy'));$('#avS').setAttribute('aria-pressed',String(k==='star'));
+  $('#convo').hidden=false;$('#tapMe').hidden=true;
+  $('#talkWith').textContent=SHOPS[k].owner;
+  drawLog();drawWords();
+  if($('#autoRead').checked)say(lastOwner());
+}
+$('#avH').addEventListener('click',function(){switchShop('happy')});
+$('#avS').addEventListener('click',function(){switchShop('star')});
+function send(){
+  var inp=$('#chatIn'),txt=inp.value.trim();if(!txt||!cur)return;
+  if(rec&&listening){try{rec.stop()}catch(e){}}
+  var k=cur;inp.value='';
+  logs[k].push({who:'me',text:txt});asked[k]++;
+  var a=reply(k,txt);logs[k].push({who:'owner',text:a});drawLog();
+  if(/^We have the /.test(a)){shownWords[k]=true;drawWords()}
+  if(!/^Sorry/.test(a))recordPrices(k,a);
+  if(!/^Sorry/.test(a)){
+    if(/^We have the /.test(a))T[k].sell=true;
+    else if(/(cheaper|more expensive) than the|same price/.test(a))T[k].comp=true;
+    else if(/is the (cheapest|most expensive|most popular) thing/.test(a))T[k].sup=true;
+    else if(/ won\b/.test(a))T[k].price=true;
+  }
+  if(a.indexOf('Start at the north entrance')===0){T[k].dir=true;heardDir[k]=a;drawHeard();drawNotes()}
+  drawTracker();
+  if($('#autoRead').checked)say(a);
+}
+$('#sendBtn').addEventListener('click',send);
+$('#chatIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();send()}});
+/* microphone: browser speech recognition (Chrome / Edge / Android Chrome / Safari). Shows a clear message when it cannot start. */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false,micGot=false;
+if(!SR)document.body.classList.add('nomic');
+function micMsg(t,bad){var m=$('#micMsg');m.textContent=t||'';m.className='micmsg'+(bad?' bad':'')}
+function micOff(){listening=false;$('#micBtn').classList.remove('on');$('#micBtn').setAttribute('aria-pressed','false')}
+$('#micBtn').addEventListener('click',function(){
+  if(!SR){micMsg('This browser cannot listen to your voice. Please use Chrome, or type your question.',true);return}
+  if(listening){try{rec.stop()}catch(e){}return}
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  micGot=false;
+  rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onstart=function(){listening=true;$('#micBtn').classList.add('on');$('#micBtn').setAttribute('aria-pressed','true');micMsg('🎤 Listening… Speak in English now.')};
+  rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;micGot=true;$('#chatIn').value=t;var fin=e.results[e.results.length-1].isFinal;micMsg(fin?'I heard: "'+t+'"':'🎤 '+t);if(fin&&t.trim())setTimeout(send,300)};
+  rec.onerror=function(e){
+    var c=e&&e.error,M={'not-allowed':'The microphone is blocked. Allow the microphone for this page (tap the lock icon near the web address), then try again. If you are in a preview window, open the page in its own tab.','service-not-allowed':'The microphone is blocked on this browser. Please type your question.','no-speech':'I did not hear anything. Tap 🎤 and speak a little louder.','audio-capture':'I cannot find a microphone on this device.','network':'The voice service needs the internet. Check your connection, or type your question.','aborted':''};
+    micOff();if(c!=='aborted')micMsg(M[c]||'The microphone did not work ('+c+'). Please type your question.',true)};
+  rec.onend=function(){var was=listening;micOff();if(was&&!micGot&&!$('#micMsg').classList.contains('bad'))micMsg('I did not hear anything. Tap 🎤 and try again.',true)};
+  try{rec.start()}catch(err){micOff();micMsg('The microphone could not start. Please tap 🎤 again, or type your question.',true)}
+});
+/* free drawing on top of the notes (mouse / finger / pen) */
+(function(){
+  var wrap=$('#nwrap'),cv=$('#nCanvas'),ctx=cv.getContext('2d'),strokes=[],curS=null,tool='pen',color='#e03131',drawing=false;
+  function paint(st){ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=st.c;ctx.lineWidth=st.w;ctx.globalAlpha=st.a;ctx.beginPath();
+    st.p.forEach(function(q,i){if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])});if(st.p.length===1)ctx.lineTo(st.p[0][0]+.1,st.p[0][1]);ctx.stroke();ctx.globalAlpha=1}
+  function redraw(){ctx.clearRect(0,0,cv.width,cv.height);strokes.forEach(paint);if(curS)paint(curS)}
+  function size(){var r=wrap.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);redraw()}
+  if(window.ResizeObserver)new ResizeObserver(size).observe(wrap);else window.addEventListener('resize',size);
+  var penCur='url("data:image/svg+xml,%3Csvg viewBox=%220 0 24 24%22 width=%2228%22 height=%2228%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cg transform=%22rotate%2845 12 12%29%22%3E%3Crect x=%229.5%22 y=%221%22 width=%225%22 height=%2215%22 rx=%221.2%22 fill=%22%23e03131%22/%3E%3Crect x=%229.5%22 y=%224%22 width=%225%22 height=%222.2%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Cpath d=%22M9.5 16h5l-2.5 6z%22 fill=%22%23f1d7b0%22/%3E%3Cpath d=%22M11 20.2h2L12 22z%22 fill=%22%23e03131%22/%3E%3C/g%3E%3C/svg%3E") 6 22, crosshair';cv.style.cursor=penCur;
+  size();
+  function pt(e){var r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+  function erase(q){var n=strokes.length;strokes=strokes.filter(function(st){return !st.p.some(function(a){var dx=a[0]-q[0],dy=a[1]-q[1];return dx*dx+dy*dy<196})});if(strokes.length!==n)redraw()}
+  cv.addEventListener('pointerdown',function(e){
+    e.preventDefault();drawing=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}
+    var q=pt(e);
+    if(tool==='erase'){erase(q);return}
+    curS={p:[q],c:color,w:tool==='hl'?16:3,a:tool==='hl'?.35:1};redraw();
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!drawing)return;var q=pt(e);
+    if(tool==='erase'){erase(q);return}
+    if(curS){curS.p.push(q);redraw()}
+  });
+  function end(){if(!drawing)return;drawing=false;if(curS){strokes.push(curS);curS=null;redraw()}}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('pointerleave',end);
+  Array.prototype.forEach.call(document.querySelectorAll('#nTools [data-t]'),function(b){
+    b.addEventListener('click',function(){
+      tool=b.dataset.t;if(b.dataset.c)color=b.dataset.c;
+      Array.prototype.forEach.call(document.querySelectorAll('#nTools [data-t]'),function(x){x.classList.toggle('on',x===b)});
+      cv.style.cursor=tool==='erase'?'cell':penCur;
+      if(!on)setOn(true);
+    });
+  });
+  $('#nUndo').addEventListener('click',function(){strokes.pop();redraw()});
+  $('#nClear').addEventListener('click',function(){strokes=[];redraw()});
+  var on=true;
+  function setOn(v){on=v;cv.classList.toggle('off',!on);var t=$('#nToggle');t.setAttribute('aria-pressed',String(on));t.textContent=on?'✏️ Draw: ON':'✏️ Draw: OFF (scroll)'}
+  $('#nToggle').addEventListener('click',function(){setOn(!on)});
+  window.__nStrokes=function(){return strokes.length};
+})();
+(function(){var l=$('#rd3 p.go:last-child')||$('#rd3 p:last-child');if(l)l.appendChild($('#memoOpen'))})();
+
+$('#memoOpen').addEventListener('click',function(){
+  var c=$('#pfCard'),open=c.hidden;c.hidden=!open;this.setAttribute('aria-expanded',String(open));
+  this.textContent=open?'📝 Hide the memo':'📝 Write a memo (optional)';
+  if(open)c.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* the same My notes box (auto records + pen) follows the student from Talk to Decide */
+(function(){
+  var n=$('.notes'),home=n.parentNode,next=n.nextSibling,talkNote=$('#nNote').textContent;
+  window.notesUpd=function(i){
+    if(i===4){$('#notesDecide').appendChild(n);$('#nNote').textContent='— use the prices you collected in Talk.'}
+    else if(i===5){$('#notesChat').appendChild(n);$('#nNote').textContent='— look at your notes to answer Sora.'}
+    else if(i===3&&n.parentNode!==home){home.insertBefore(n,next);$('#nNote').textContent=talkNote}
+  };
+})();
+
+drawLog();drawTracker();drawHeard();drawNotes();
+
+var pins={happy:null,star:null},mapOK={happy:false,star:false};
+function drawPins(){
+  $$('#map .pin').forEach(function(p){p.remove()});
+  Object.keys(pins).forEach(function(k){var p=pins[k];if(!p)return;
+    var d=el('div','pin '+(k==='happy'?'h':'s'),SHOPS[k].pin);d.style.left=(p.x*100)+'%';d.style.top=(p.y*100)+'%';$('#map').appendChild(d)});
+}
+$('#map').addEventListener('click',function(e){
+  var r=$('#map').getBoundingClientRect(),tool=($('input[name=tool]:checked')||{}).value||'happy';
+  pins[tool]={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};drawPins();
+});
+$('#mapClr').addEventListener('click',function(){pins={happy:null,star:null};drawPins();$('#mapMsg').textContent='';$('#mapMsg').className='msg'});
+$('#mapChk').addEventListener('click',function(){
+  var lines=[],allok=true;
+  Object.keys(SHOPS).forEach(function(k){
+    var p=pins[k],s=SHOPS[k];
+    if(!p){lines.push('Place the '+s.pin+' pin for '+s.name+'.');allok=false;mapOK[k]=false;return}
+    var dx=(p.x-s.truth.x)*970,dy=(p.y-s.truth.y)*764,d=Math.sqrt(dx*dx+dy*dy);
+    mapOK[k]=d<=70;
+    if(mapOK[k])lines.push(s.name+': correct!');
+    else{allok=false;lines.push(s.name+': not here. Ask '+s.owner+' "Where is your shop?" and follow the directions with your finger.')}
+  });
+  var m=$('#mapMsg');m.className='msg '+(allok?'ok':'bad');m.textContent=lines.join(' ');
+  if(allok){T.map=true;drawTracker();cheer();if(window.pendingWin)setTimeout(window.pendingWin,1100)}else shake();
+});
+
+/* ---------- 4. decide ---------- */
+function fillSel(id,k){
+  var s=$('#'+id),o=el('option','','Choose...');o.value='';s.appendChild(o);
+  SHOPS[k].items.forEach(function(i){var x=el('option','',i.name);x.value=i.id;s.appendChild(x)});
+}
+fillSel('selA','happy');fillSel('selB','star');
+function upd(){
+  var a=+$('#prA').value||0,b=+$('#prB').value||0;$('#tot').textContent=(a+b).toLocaleString('en-US');
+  $('#chA').textContent=$('#selA').value?itemById('happy',$('#selA').value).name:'___';
+  $('#chB').textContent=$('#selB').value?itemById('star',$('#selB').value).name:'___';
+}
+['selA','selB','prA','prB'].forEach(function(id){$('#'+id).addEventListener('input',upd)});
+var report='';
+function norm(t){return t.toLowerCase().replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean)}
+$('#cardChk').addEventListener('click',function(){
+  var ul=$('#result'),fb=$('#fb');ul.textContent='';fb.hidden=true;fb.textContent='';$('#win').hidden=true;
+  function line(ok,t){ul.appendChild(el('li',ok?'ok':'bad',t))}
+  var a=$('#selA').value,b=$('#selB').value;
+  if(!a||!b){line(false,'Choose one gift from each shop.');shake();return}
+  var ia=itemById('happy',a),ib=itemById('star',b),pa=+$('#prA').value,pb=+$('#prB').value,priceOK=true;
+  if(pa!==ia.price){priceOK=false;line(false,'Check the price of the '+ia.name+'. Ask '+SHOPS.happy.owner+' again.')}
+  if(pb!==ib.price){priceOK=false;line(false,'Check the price of the '+ib.name+'. Ask '+SHOPS.star.owner+' again.')}
+  if(!priceOK){shake();return}
+  var total=ia.price+ib.price;
+  if(total!==9000){line(false,'Your total is '+won(total)+'. The group has exactly 9,000 won. Try another pair.');shake();return}
+  if(!(a==='notebook'&&b==='pandasq')){
+    if(a==='album')line(false,'The total is 9,000 won, but Mina does not like cards.');
+    else if(a==='gelpen')line(false,'The total is 9,000 won, but Mina has many pens at home.');
+    else line(false,'The total is 9,000 won, but check the rules: one thing to use and one thing to play with.');
+    shake();return;
+  }
+  line(true,'The total is exactly 9,000 won.');
+  line(true,'You chose one thing to use and one thing to play with. It is not a pen or a card.');
+  var mapGood=mapOK.happy&&mapOK.star;
+  line(mapGood,mapGood?'Map: both shops are marked correctly.':'Map: not finished yet. Mark both shops on the map (step 2).');
+  if(!mapGood){
+    window.pendingWin=function(){window.pendingWin=null;document.querySelector('nav#tabs [data-go="4"]').click();setTimeout(function(){$('#cardChk').click()},400)};
+    var li=el('li',''),bk=el('button','btn brand','◀ Go back to "Find the shops on the map"');bk.type='button';
+    bk.addEventListener('click',function(){document.querySelector('nav#tabs [data-go="3"]').click();setTimeout(function(){$('#mapCard').scrollIntoView({behavior:'smooth',block:'start'})},350)});
+    li.appendChild(bk);ul.appendChild(li);shake();return;
+  }
+  window.pendingWin=null;
+  var sentence='We choose the '+ia.name+' and the '+ib.name+'.';
+  fb.hidden=false;
+  fb.appendChild(el('b','','Your sentence: '));fb.appendChild(document.createTextNode(sentence));
+  var sb=el('button','small-btn','🔊 Listen');sb.type='button';sb.style.marginTop='8px';sb.addEventListener('click',function(){say(sentence)});fb.appendChild(sb);
+  mark(4);cheer();
+  report='Market English: Read & Talk\nGifts: '+ia.name+' (Happy Stationery, '+won(ia.price)+') + '+ib.name+' (Star Toys, '+won(ib.price)+') = 9,000 won\nMy sentence: '+sentence+'\nQuestions I asked: Happy Stationery '+asked.happy+', Star Toys '+asked.star+'\nMap: '+(mapGood?'both shops marked correctly':'check pins');
+  $('#winTxt').textContent='You chose the '+ia.name+' and the '+ib.name+'. Total: 9,000 won. You asked '+(asked.happy+asked.star)+' questions.';
+  $('#win').hidden=false;
+  setTimeout(function(){$('#win').scrollIntoView({behavior:'smooth',block:'start'})},250);
+});
+$('#copyBtn').addEventListener('click',function(){
+  var m=$('#copyMsg');
+  try{navigator.clipboard.writeText(report).then(function(){m.textContent='Copied!'},function(){m.textContent='Select and copy the text.'})}catch(e){m.textContent='Select and copy the text.'}
+});
+upd();
+
+/* ---------- daily record, proverb, calendar, home, start screens ---------- */
+var PROVERBS=[
+ {t:'It is better to give than to receive.',h:['better','than'],k:'Comparative'}
+];
+function escH(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function proverbMarked(p){
+  var h=escH(p.t);
+  p.h.forEach(function(w){h=h.replace(new RegExp('(^|[^A-Za-z>])('+w+')(?![A-Za-z])','i'),'$1<mark>$2</mark>')});
+  return h;
+}
+function proverbToday(){var d=new Date();return PROVERBS[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%PROVERBS.length]}
+var memDone={};function pad(n){return String(n).padStart(2,'0')}
+function todayKey(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function loadDone(){try{return JSON.parse(localStorage.getItem('mq_done')||'{}')}catch(e){return memDone}}
+function saveDone(d){memDone=d;try{localStorage.setItem('mq_done',JSON.stringify(d))}catch(e){}}
+function isComplete(r){return !!(r&&r[1]&&r[2]&&r[3]&&r[4]&&r[5])}
+function todayComplete(){return isComplete(loadDone()[todayKey()])}
+function markDone(i){var d=loadDone(),k=todayKey(),was=isComplete(d[k]);d[k]=Object.assign({},d[k]);d[k][i]=true;saveDone(d);return !was&&isComplete(d[k])}
+var HOLI={'01-01':'신정','02-16':'설날','02-17':'설날','02-18':'설날','03-01':'삼일절','03-02':'대체','05-01':'노동절','05-05':'어린이날','05-24':'부처님','05-25':'대체','06-03':'선거일','06-06':'현충일','07-17':'제헌절','08-15':'광복절','08-17':'대체','09-24':'추석','09-25':'추석','09-26':'추석','10-03':'개천절','10-05':'대체','10-09':'한글날','12-25':'성탄절'};
+function calendarHTML(){
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth(),today=now.getDate();
+  var first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),dn=loadDone(),cells='';
+  for(var k=0;k<first;k++)cells+='<td></td>';
+  for(var d=1;d<=days;d++){
+    var full=isComplete(dn[y+'-'+pad(m+1)+'-'+pad(d)]);
+    var hn=HOLI[pad(m+1)+'-'+pad(d)],hol=y===2026&&hn;
+    cells+='<td class="'+(d===today?'today ':'')+(hol?'holi':'')+'"><span>'+d+'</span>'+(hol?'<small>'+hn+'</small>':'')+(full?'<i title="Done">✅</i>':'')+'</td>';
+    if((first+d)%7===0&&d<days)cells+='</tr><tr>';
+  }
+  var names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return '<table class="cal"><caption>'+months[m]+' '+y+'</caption><tr>'+names.map(function(n,k){return '<th class="'+(k===0?'sun':'')+'">'+n+'</th>'}).join('')+'</tr><tr>'+cells+'</tr></table>';
+}
+function renderHome(){
+  var now=new Date(),rec=loadDone()[todayKey()]||{},names={1:'1. Warm-up · 준비 운동',2:'2. Read · 읽기 📖',3:'3. Talk · 말하기 🗣️',4:'4. Decide · 골라서 말하기 🎁',5:'5. Chat · 친구와 이야기하기 💬'};
+  var next=[1,2,3,4,5].filter(function(k){return !rec[k]})[0]||1;
+  var days='일월화수목금토';
+  var h='<img class="mascot" src="images/mascot.png" alt="꿀벌 마스코트" onerror="this.outerHTML=\'<div style=&quot;font-size:84px;line-height:1.1&quot;>🐝</div>\'">'
+   +'<p class="date">오늘은 '+now.getFullYear()+'년 '+(now.getMonth()+1)+'월 '+now.getDate()+'일 ('+days[now.getDay()]+')</p>'
+   +'<h2>Dongdaemun Gift Hunt 🛍️</h2>'
+   +'<div class="goalbox"><div class="gtag">🎯 오늘의 목표</div><div class="grow"><span class="gic">💰</span><span class="gtx">가격을 비교해요<em>cheaper, the most expensive</em></span></div><div class="grow"><span class="gic">📍</span><span class="gtx">가게 위치를 설명해요<em>turn right, on your left</em></span></div></div>'
+   +(todayComplete()?'<div class="done-banner">🏆 오늘의 학습 완료!</div>':'')
+   +'<ul class="checklist">'+[1,2,3,4,5].map(function(k){return '<li class="'+(rec[k]?'ok':'')+'">'+(rec[k]?'✅':'⬜')+' '+names[k]+'</li>'}).join('')+'</ul>'
+   +'<button class="start-btn" id="homeStart">'+(todayComplete()?'Study again ▶':'Start ▶')+'</button>'
+   +calendarHTML()+'<p class="muted">다섯 단계를 모두 끝내면 달력의 오늘 칸에 ✅가 붙어요!</p>'
+   +'<div class="proverb" style="margin-top:16px"><div class="label">📜 Proverb of the day</div><div class="en">“'+proverbMarked(proverbToday())+'”</div></div>';
+  $('#homeBox').innerHTML=h;
+  $('#homeStart').addEventListener('click',function(){go(next)});
+}
+var INTRO={
+  1:{emoji:'🛍️',title:'1. Warm-up',desc:'Look at the market photo, learn the words, and practise "cheaper than", "more expensive than", "the cheapest" and "the most expensive".',n:'4 short activities'},
+  2:{emoji:'📖',title:'2. Read',desc:"Look at the photo and think. Then read a letter and text messages, and answer twelve questions.",n:'2 short texts · 12 questions'},
+  3:{emoji:'🗣️',title:'3. Talk',desc:'Ask the two shop owners about prices and directions. Then mark the shops on the map.',n:'2 shops · 1 map'},
+  4:{emoji:'🎁',title:'4. Decide',desc:'Fill in the Decision Card with the two gifts you chose.',n:'1 Decision Card'},
+  5:{emoji:'👭',title:'5. Chat',desc:"Mina's friend Sora asks you about your gifts. Tell her what you bought and the prices. Then show her the way to Star Toys.",n:'1 friend · 6 questions'}
+};
+function applyGate(i){
+  if(i<1||i>5)return;
+  var page=$('#p'+i),old=page.querySelector('.gate');if(old)old.remove();
+  var kids=Array.prototype.slice.call(page.children);
+  if(started[i]){kids.forEach(function(k){k.classList.remove('gated')});return}
+  kids.forEach(function(k){k.classList.add('gated')});
+  var t=INTRO[i],g=el('div','card gate');
+  g.innerHTML='<div class="emoji">'+t.emoji+'</div><h2>'+t.title+'</h2><p>'+t.desc+'</p><p class="muted">'+t.n+' · Turn on your sound 🔊</p><button class="start-btn" type="button">Start ▶</button>';
+  g.querySelector('button').addEventListener('click',function(){started[i]=true;applyGate(i)});
+  page.insertBefore(g,page.firstChild);
+}
+var PW=[
+ {q:'What can you see?',pre:'I can see',mid:['many shops','signs'],and:'and people',suf:''},
+ {q:'What can you buy here?',pre:'I can buy',mid:['stickers','pens'],and:'and squishies',suf:'here'},
+ {q:'Have you been to a market like this?',w:['I have','been to','a market','like this.'],opt:'not'}
+];
+function pwCheckList(Q,t){
+  if(t[0]!==Q.pre)return {err:'Start with "'+Q.pre+'".'};
+  var tail=Q.suf?[Q.and,Q.suf]:[Q.and];
+  if(t.slice(t.length-tail.length).join('|')!==tail.join('|'))return {err:Q.suf?'End with "'+Q.and+' '+Q.suf+'".':'Put "'+Q.and+'" last.'};
+  var mid=t.slice(1,t.length-tail.length);
+  if(mid.slice().sort().join('|')!==Q.mid.slice().sort().join('|'))return {err:'Use every piece one time.'};
+  return {ok:Q.pre+' '+mid.join(', ')+' '+Q.and+(Q.suf?' '+Q.suf:'')+'.'};
+}
+var pwStep=0,pwDone=[];
+function pwShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function renderPW(){
+  var box=$('#pwBox');box.innerHTML='';
+  pwStep=0;while(pwStep<PW.length&&pwDone[pwStep])pwStep++;
+  PW.forEach(function(Qd,i){var d=pwDone[i];if(!d)return;var e=el('div','pwq');e.innerHTML='<h3>'+(i+1)+'. '+Qd.q+'</h3><div class="pwans ok"><b>'+d.a+'</b></div><div class="row" style="margin-top:8px"><button class="small-btn" type="button" data-a="say">🔊 Listen</button><button class="small-btn" type="button" data-a="redo">↺ Try again</button></div>';e.querySelector('[data-a=say]').addEventListener('click',function(){say(d.a)});e.querySelector('[data-a=redo]').addEventListener('click',function(){pwDone.length=i;renderPW()});box.appendChild(e)});
+  if(pwStep>=PW.length){var f=el('div','model');f.innerHTML='<b>Great!</b> Now you know the market. Next: learn the words.<div class="row" style="margin-top:8px"><button class="btn brand" type="button" id="pwAgain">↺ Try again</button></div>';box.appendChild(f);f.querySelector('#pwAgain').addEventListener('click',function(){pwStep=0;pwDone=[];renderPW()});return}
+  var Q=PW[pwStep],words=Q.w?Q.w.slice():[Q.pre].concat(Q.mid,[Q.and],Q.suf?[Q.suf]:[]);if(Q.opt)words.splice(1,0,Q.opt);
+  var e=el('div','pwq');
+  e.innerHTML='<h3>'+(pwStep+1)+'. '+Q.q+'</h3><div class="pwans" aria-live="polite"></div><div class="pwbank"></div><div class="row"><button class="btn brand" type="button" id="pwCheck">Check</button><button class="small-btn" type="button" id="pwClear">↺ Clear</button></div><p class="muted" id="pwMsg"></p>';
+  box.appendChild(e);
+  var ans=e.querySelector('.pwans'),bank=e.querySelector('.pwbank'),chosen=[],btns=[];
+  function draw(){ans.innerHTML='';chosen.forEach(function(c,idx){var b=el('button','tk');b.type='button';b.textContent=c.t;b.addEventListener('click',function(){chosen.splice(idx,1);btns[c.i].classList.remove('used');draw()});ans.appendChild(b)})}
+  pwShuffle(words.map(function(t,i){return {t:t,i:i}})).forEach(function(o){var b=el('button','tk');b.type='button';b.textContent=o.t;btns[o.i]=b;b.addEventListener('click',function(){chosen.push(o);b.classList.add('used');draw();say(o.t.replace(/[.,]/g,''))});bank.appendChild(b)});
+  e.querySelector('#pwClear').addEventListener('click',function(){chosen=[];btns.forEach(function(b){b.classList.remove('used')});draw();$('#pwMsg').textContent=''});
+  e.querySelector('#pwCheck').addEventListener('click',function(){
+    var t=chosen.map(function(c){return c.t}),ok=false,res=null,txt=t.join(' ');
+    if(!t.length){shake();$('#pwMsg').textContent='Tap the words first.';return}
+    if(Q.w){var w2=Q.w.slice();w2.splice(1,0,Q.opt);ok=txt===Q.w.join(' ')||txt===w2.join(' ');res={err:'Read it again and try again!'};if(ok)res={ok:txt}}
+    else{res=pwCheckList(Q,t);ok=!!res.ok}
+    if(ok){cheer();pwDone[pwStep]={q:Q.q,a:res.ok};renderPW()}
+    else{shake();$('#pwMsg').textContent='Not yet. '+res.err}
+  });
+}
+
+
+/* Map Moves: the walker moves on the red roads only (used in Warm-up and in Chat) */
+var MM_W=970,MM_H=764,MM_STEP=33;
+var MM_PATHS={
+ avenue:[[566,158],[568,356],[568,540]],
+ west:[[568,356],[547,354],[508,346],[469,335],[430,328],[391,320],[351,305],[312,290],[273,277],[234,258],[195,236],[155,213],[116,187],[105,180]],
+ east:[[568,356],[573,357],[599,366],[626,376],[652,385],[678,393],[704,398],[730,403],[756,411],[782,421],[808,427],[835,430],[861,430],[884,430]]
+};
+function mmLens(p){var L=[0];for(var i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return L}
+var MM_L={};Object.keys(MM_PATHS).forEach(function(k){MM_L[k]=mmLens(MM_PATHS[k])});
+function mmAt(k,s){
+  var p=MM_PATHS[k],L=MM_L[k];s=Math.max(0,Math.min(L[L.length-1],s));
+  for(var i=1;i<p.length;i++)if(s<=L[i]||i===p.length-1){var t=(s-L[i-1])/(L[i]-L[i-1]||1);
+    var dx=p[i][0]-p[i-1][0],dy=p[i][1]-p[i-1][1];
+    return {x:p[i-1][0]+dx*t,y:p[i-1][1]+dy*t,tx:dx,ty:dy}}
+}
+function mmClosest(k,pt){var best=null,L=MM_L[k];
+  for(var s=0;s<=L[L.length-1];s+=1){var a=mmAt(k,s),d=Math.hypot(a.x-pt[0],a.y-pt[1]);if(!best||d<best.d)best={s:s,d:d}}return best}
+function mmPrep(R,st){st=st||MM_STEP;R.step=st;var c=mmClosest(R.path,R.mark);R.sStop=Math.round(c.s/st)*st;
+  var a=mmAt(R.path,R.sStop),n=Math.hypot(a.tx,a.ty),hx=a.tx/n,hy=a.ty/n,vx=R.mark[0]-a.x,vy=R.mark[1]-a.y;
+  R.side=(vx*(-hy)+vy*hx)>0?'right':'left';return R}
+var MM_SAY={straight:'Go straight.',right:'Turn right.',left:'Turn left.',around:'Turn around.'};
+function makeMM(P,o){
+  var g=function(s){return $('#'+P+s)},STEP=o.step||MM_STEP;
+  var R=null,solved=false,path='avenue',S=0,C=2,arrived=false,bee=null,ar=null,ang=180,branch=0,side=null;
+  function dir(){if(path==='avenue')return C===2?1:-1;if(path==='west')return C===3?1:-1;if(path==='east')return C===1?1:-1;return 0}
+  function pos(){return path==='J'?mmAt('avenue',MM_L.avenue[1]):mmAt(path,S)}
+  function draw(){var a=pos();bee.style.left=(a.x/MM_W*100)+'%';bee.style.top=(a.y/MM_H*100)+'%';
+    var want=path==='J'?C*90:Math.atan2(a.tx*dir(),-a.ty*dir())*180/Math.PI;var d=((want-ang)%360+540)%360-180;ang+=d;ar.style.transform='rotate('+ang+'deg)'}
+  function msg(t,cls){var m=g('Msg');m.className='msg'+(cls?' '+cls:'');m.textContent=t||''}
+  function clear(){Array.prototype.forEach.call(g('').querySelectorAll('.mmfoot,.mmstar,.mmbee,.mmtarget'),function(x){x.remove()})}
+  function roads(){var m=g(''),old=m.querySelector('svg.mmroad');if(old)old.remove();
+    var ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('class','mmroad');svg.setAttribute('viewBox','0 0 '+MM_W+' '+MM_H);
+    Object.keys(MM_PATHS).forEach(function(k){var pl=document.createElementNS(ns,'polyline');pl.setAttribute('points',MM_PATHS[k].map(function(q){return q.join(',')}).join(' '));svg.appendChild(pl)});m.appendChild(svg)}
+  function start(route){
+    if(route)R=route;var m=g('');clear();roads();
+    if(R){var tg=el('div','mmtarget');tg.appendChild(el('b','','📍 '+R.name));tg.style.left=(R.mark[0]/MM_W*100)+'%';tg.style.top=(R.mark[1]/MM_H*100)+'%';m.appendChild(tg)}
+    bee=el('div','mmbee'+(o.cls?' '+o.cls:''));bee.appendChild(o.avatar());ar=el('div','ar');bee.appendChild(ar);m.appendChild(bee);
+    path='avenue';S=0;C=2;ang=180;branch=0;arrived=false;side=null;solved=false;
+    draw();g('Side').hidden=true;g('Moves').hidden=false;g('Reset').hidden=false;
+  }
+  function bump(t){fx(false);msg(t,'bad');bee.classList.remove('bump');void bee.offsetWidth;bee.classList.add('bump')}
+  function foot(){var c=pos(),f=el('div','mmfoot');f.style.left=(c.x/MM_W*100)+'%';f.style.top=(c.y/MM_H*100)+'%';g('').insertBefore(f,bee)}
+  function sideNow(){var a=pos(),d=path==='J'?1:dir(),n=Math.hypot(a.tx,a.ty),hx=a.tx*d/n,hy=a.ty*d/n,vx=R.mark[0]-a.x,vy=R.mark[1]-a.y;return (vx*(-hy)+vy*hx)>0?'right':'left'}
+  function move(kind,quiet){
+    if(!R||arrived)return false;
+    if(!quiet)say(MM_SAY[kind]);
+    var Lj=MM_L.avenue[1];msg('');
+    if(kind==='around'){C=(C+2)%4;draw();return true}
+    if(kind==='right'||kind==='left'){
+      if(path==='avenue'&&Math.abs(S-Lj)<=STEP+1){path='J';S=0}
+      if(path!=='J'){bump(o.noTurn||'There is no road to turn here. Walk to the crossroad first.');return false}
+      C=(C+(kind==='right'?1:3))%4;draw();return true;
+    }
+    if(path==='J'){var arm={0:['avenue',Lj-STEP],1:['east',STEP],2:['avenue',Lj+STEP],3:['west',STEP]}[C];foot();path=arm[0];S=arm[1]}
+    else{var ns=S+dir()*STEP,Lend=MM_L[path][MM_L[path].length-1];
+      if(ns<-0.5||ns>Lend+0.5){bump('The road ends here. Turn around, or press "Back to START".');return false}
+      foot();if(path==='avenue'&&Math.abs(ns-Lj)<0.5){path='J';S=0}else if(path!=='avenue'&&ns<0.5){path='J';S=0}else S=ns}
+    if(path==='west'||path==='east')branch++;draw();
+    if(path===R.path&&Math.abs(S-R.sStop)<=STEP/2){
+      arrived=true;side=sideNow();fx(true);msg(o.arriveText?o.arriveText(R):'Stop! You are beside '+R.name+'. Where is the shop? Look at the red arrow.','ok');
+      g('Moves').hidden=true;g('Side').hidden=false;
+      var st=el('div','mmstar','⭐');st.style.left=(R.mark[0]/MM_W*100)+'%';st.style.top=(R.mark[1]/MM_H*100)+'%';g('').insertBefore(st,bee);
+      if(o.onArrive)o.onArrive(R);
+    }else if((path==='west'||path==='east')&&path!==R.path&&branch>=3){
+      msg('Hmm. Look at the map again. Is '+R.name+' on this road? Turn around, or press "Back to START".','bad');
+    }
+    return true;
+  }
+  function answer(s,quiet){
+    if(!R||!arrived||solved)return;if(!quiet)say('It is on your '+s+'.');
+    if(s===side){solved=true;fx(true);g('Side').hidden=true;o.onCorrect(R,side)}
+    else{fx(false);msg(o.wrongSide||'Not yet. Look where the red arrow points. Is the star on the left or the right?','bad')}
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#'+P+'Moves [data-m]'),function(b){b.addEventListener('click',function(){move(b.dataset.m)})});
+  Array.prototype.forEach.call(document.querySelectorAll('#'+P+'Side [data-s]'),function(b){b.addEventListener('click',function(){answer(b.dataset.s)})});
+  g('Reset').addEventListener('click',function(){start();msg('Back at START.')});
+  return {start:start,move:move,answer:answer,msg:msg,clear:clear,isArrived:function(){return arrived},isSolved:function(){return solved},route:function(){return R}};
+}
+function mascotImg(){var im=el('img');im.src='images/mascot.png';im.alt='';im.onerror=function(){var f=el('div','','🐝');f.style.fontSize='18px';im.replaceWith(f)};return im}
+
+/* Warm-up: the bee */
+var MM_R=[
+ mmPrep({name:'Changsin Toys',path:'west',mark:[447,290]}),
+ mmPrep({name:'Hakchang Stationery',path:'east',mark:[797,372]})
+];
+var mmI=0;
+var MMW=makeMM('mm',{avatar:mascotImg,wrongSide:'Not yet. The bee looks where the red arrow points. Is the star on the left or the right of the bee?',onCorrect:function(R,side){
+  MMW.msg('Yes! '+R.name+' is on your '+side+'.','ok');mmI++;setTimeout(mmShow,1700)}});
+function mmShow(){
+  var q=$('#mmQ'),R=MM_R[mmI];$('#mmAgain').hidden=true;
+  if(!R){q.innerHTML='<b>Great!</b> You can use go straight, turn right, turn left, and it is on your left / right.';$('#mmMoves').hidden=true;$('#mmSide').hidden=true;$('#mmReset').hidden=true;MMW.msg('');$('#mmAgain').hidden=false;MMW.clear();return}
+  MMW.start(R);
+  q.innerHTML='<b>Mission '+(mmI+1)+'/'+MM_R.length+':</b> Walk the bee from START to <b>'+R.name+'</b>. Find the glowing 📍 mark on the map. Stop beside the shop. Then say where it is.';
+  MMW.msg('The bee walks on the red roads. It looks south at START. You can turn around, too.');
+}
+$('#mmAgain').addEventListener('click',function(){mmI=0;mmShow()});
+/* ---------- 5. chat with Sora: she asks, the student answers ---------- */
+var CS=[
+  "Mina's birthday party is today.",
+  "Sora is another friend of Mina.",
+  "She wants to know about your gifts.",
+  "Answer Sora's six questions. The last one is on the map.",
+  "Tell her what you bought and the prices.",
+  "Say which was cheaper, more expensive, the cheapest, and the most expensive.",
+  "Tap Sora. Answer her questions."
+];
+(function(){
+  var box=$('#cStory');
+  CS.forEach(function(t,i){
+    if(i===0)box.appendChild(el('div','mlab','📖 THE STORY'));
+    if(i===3)box.appendChild(el('div','mlab','⭐ YOUR RULES'));
+    if(i===6)box.appendChild(el('div','mlab','🚀 GO!'));
+    box.appendChild(el('p',i<3?'mstory':i<6?'rule':'go',t));
+  });
+  $('#cRead').addEventListener('click',function(){say(CS.join(' '))});
+})();
+var GREET="Hi! I am Sora. I heard you went to the market for Mina's gift. I have some questions for you!";
+function cNorm(raw){
+  var x=raw.toLowerCase().replace(/[‘’]/g,"'").replace(/[^a-z0-9' ,.!?]/g,' ').replace(/,(?!\d{3})/g,' ');
+  return x.split(/[.!?]+/).map(function(z){return z.replace(/\s+/g,' ').replace(/ (and |but )?(it|that) (was|is|cost) [\d,]+ won$/,'').replace(/^(it|that) (was|is|cost) [\d,]+ won$/,'').replace(/^(and |well |yes |hmm )/,'').trim()}).filter(Boolean);
+}
+function cGram(Q,raw){
+  var S=cNorm(raw);if(!S.length)return false;
+  var hit=false;
+  for(var i=0;i<S.length;i++){var m=false;for(var j=0;j<Q.pats.length;j++)if(Q.pats[j].test(S[i])){m=true;break}if(m)hit=true;else return false}
+  return hit;
+}
+var CQ=[
+  {q:"What did you buy for Mina?",tag:'What did you buy?',
+   hint:'Say the two things you bought. Use "I bought a ... and a ...".',
+   frame:'I bought a ... and a ...',
+   model:'I bought a mini notebook and a panda squishy.',
+   recast:'You bought a mini notebook and a panda squishy. Nice gifts!',
+   pats:[/^i (bought|got) (a |the )?(mini notebook|panda squishy) and (a |the )?(mini notebook|panda squishy)( for mina)?$/],
+   extra:function(S){return /mini notebook/.test(S)&&/panda squishy/.test(S)&&S.match(/mini notebook/g).length===1&&S.match(/panda squishy/g).length===1},
+   check:function(t){var a=/notebook/.test(t),b=/squishy|panda/.test(t);
+     if(a&&b)return '';return a||b?'And what else did you buy?':'Say the two things you bought.'}},
+  {q:"I went to Happy Stationery, too. What was the cheapest thing there?",tag:'⭐ Use: the cheapest',
+   hint:'Look at your notes. Happy Stationery: the sticker set was 2,000 won. Use "the cheapest".',
+   frame:'The ... was the cheapest thing.',
+   model:'The sticker set was the cheapest thing.',
+   recast:'The sticker set was the cheapest thing. Wow, 2,000 won!',
+   pats:[/^(the )?sticker set was the cheapest( thing)?( (at|in) happy stationery| there)?$/,/^the cheapest thing( (at|in) happy stationery)? was (the )?sticker set$/,/^it was (the )?sticker set$/],
+   check:function(t){
+     if(!/sticker/.test(t))return 'Check your notes. What was the cheapest thing at Happy Stationery?';
+     if(!/cheapest/.test(t))return 'Use "the cheapest": The sticker set was the cheapest thing.';return ''}},
+  {q:"My friend bought a mini notebook at Star Toys. It was 4,000 won. How about yours? Was it cheaper or more expensive?",tag:'⭐ Use: cheaper than',
+   hint:'Yours was 3,500 won. Compare 3,500 and 4,000. Use "cheaper than your friend\'s".',
+   frame:'Mine was cheaper than ...',
+   model:"Mine was cheaper than your friend's. It was 3,500 won.",
+   recast:"I see. Your mini notebook was cheaper than my friend's. Good price!",
+   pats:[/^(mine|it|my (mini )?notebook|my mini notebook) was cheaper than (yours|your friend's|your friends|your friend's one|your friend's mini notebook|your mini notebook|your friend|the one at star toys)$/,/^(yes )?(it|mine) was cheaper$/,/^(yes )?(it|mine) was cheaper than (that|it)$/],
+   check:function(t){
+     if(/more expensive/.test(t)&&!/cheaper/.test(t))return 'Check the prices again: 3,500 won and 4,000 won.';
+     if(!/cheaper/.test(t))return 'Use "cheaper": Mine was cheaper than your friend\'s.';return ''}},
+  {q:"I bought a cat squishy at Happy Stationery. It was 4,000 won. Which was more expensive, my cat squishy or your panda squishy?",tag:'⭐ Use: more expensive than',
+   hint:'Your panda squishy was 5,500 won. Compare 4,000 and 5,500. Use "more expensive than".',
+   frame:'My panda squishy was more expensive than ...',
+   model:'My panda squishy was more expensive than your cat squishy. It was 5,500 won.',
+   recast:'Oh, your panda squishy was more expensive than my cat squishy. Cool!',
+   pats:[/^(my|the) panda squishy was more expensive( than (your|the) cat squishy| than yours)?$/,/^mine was more expensive( than (your cat squishy|yours))?$/,/^(my|the) panda squishy was more expensive than (the )?cat squishy$/],
+   check:function(t){
+     if(/cheaper/.test(t)&&!/more expensive/.test(t))return 'Check the prices again: 4,000 won and 5,500 won.';
+     if(!/more expensive/.test(t))return 'Use "more expensive": My panda squishy was more expensive than ...';
+     if(!/panda|yours|your|mine/.test(t))return 'Which was more expensive? Say "my panda squishy".';return ''}},
+  {q:"Wow! What was the most expensive thing at Star Toys?",tag:'⭐ Use: the most expensive',
+   hint:'Look at your notes. Star Toys: the panda squishy was 5,500 won. Use "the most expensive".',
+   frame:'The ... was the most expensive thing.',
+   model:'The panda squishy was the most expensive thing.',
+   recast:'The panda squishy was the most expensive thing. Thank you!',
+   pats:[/^(the )?panda squishy was the most expensive( thing)?( (at|in) star toys| there)?$/,/^the most expensive thing( (at|in) star toys)? was (the )?panda squishy$/,/^it was (the )?panda squishy$/],
+   check:function(t){
+     if(!/panda|squishy/.test(t))return 'What was the most expensive thing? Say the name.';
+     if(!/most expensive/.test(t))return 'Use "the most expensive": The panda squishy was the most expensive thing.';return ''}}
+];
+var cS={started:false,i:0,tries:0,ok:[],help:[]};
+var cLogs=[];
+function cDrawLog(){
+  var b=$('#cLog');b.textContent='';
+  cLogs.forEach(function(m){
+    var r=el('div','crow '+(m.who==='me'?'me':'owner')),bb=el('div','bub');
+    if(m.who==='owner'){
+      var av=el('span','avt');av.innerHTML=avatarSVG('sora');r.appendChild(av);
+      bb.appendChild(el('span','nm','Sora'));bb.appendChild(document.createTextNode(m.text));
+      var sp=el('button','spk','🔊');sp.type='button';sp.setAttribute('aria-label','Listen');sp.addEventListener('click',function(){say(m.text)});bb.appendChild(sp);
+    }else bb.textContent=m.text;
+    r.appendChild(bb);b.appendChild(r);
+  });
+  b.scrollTop=b.scrollHeight;
+}
+function cDrawTracker(){
+  var tr=$('#cTracker');tr.textContent='';
+  var n=cS.ok.length+(cS.mapDone?1:0),N=CQ.length+1;
+  tr.appendChild(el('b','','Sora\'s questions: '+n+' of '+N+' done'));
+  var bar=el('div','trbar'),i=el('i');i.style.width=(n/N*100)+'%';bar.appendChild(i);tr.appendChild(bar);
+  var ul=el('ul');CQ.forEach(function(q,k){var d=cS.ok.indexOf(k)>-1;ul.appendChild(el('li',d?'ok':'',(d?'✅ ':'⬜ ')+(k+1)+'. '+q.tag+(cS.help.indexOf(k)>-1?' (with help)':'')))});
+  ul.appendChild(el('li',cS.mapDone?'ok':'',(cS.mapDone?'✅ ':'⬜ ')+N+'. ⭐ Show the way: turn left / on your left'));tr.appendChild(ul);
+  if(n===N)tr.appendChild(el('div','','Great! You finished all of Sora\'s questions.'));
+}
+function cWords(){
+  var w=$('#cWbtns');w.textContent='';
+  [['mini notebook','panda squishy','cat squishy','sticker set'],['cheaper','more expensive'],["friend's",'yours']].forEach(function(g){
+    g.forEach(function(t){var b=el('button','',t);b.type='button';b.addEventListener('click',function(){cPut(t)});w.appendChild(b)});
+  });
+}
+function cPut(word){
+  var i=$('#cIn'),v=i.value;
+  if(word==='yours'&&/your \.\.\./.test(v)){i.value=v.replace(/your \.\.\./,'yours');i.focus();return}
+  if(v.indexOf('...')>-1)i.value=v.replace('...',word);
+  else i.value=(v.replace(/\s+$/,'')+' '+word).replace(/^\s+/,'');
+  i.focus();
+}
+function cSora(text){cLogs.push({who:'owner',text:text});cDrawLog();if($('#cAuto').checked)say(text,true)}
+function cAsk(){cSora(CQ[cS.i].q)}
+function cFinish(){
+  cSora('You did a great job! Thank you for telling me. See you at the party!');
+  cDrawTracker();
+  if(!done[5]){mark(5);$('#cWin').hidden=false;setTimeout(function(){$('#cWin').scrollIntoView({behavior:'smooth',block:'center'})},1200)}
+}
+function cSend(){
+  var inp=$('#cIn'),txt=inp.value.trim();if(!txt||!cS.started||cS.i>=CQ.length)return;
+  if(cRec&&cListening){try{cRec.stop()}catch(e){}}
+  inp.value='';cLogs.push({who:'me',text:txt});cDrawLog();
+  var Q=CQ[cS.i],t=' '+txt.toLowerCase().replace(/[^a-z0-9' ,]/g,' ').replace(/\s+/g,' ')+' ',msg=Q.check(t);
+  if(!msg){var okg=cGram(Q,txt);if(okg&&Q.extra)okg=Q.extra(cNorm(txt).join(' '));if(!okg)msg='Almost! Check the word order and make a full sentence. Like this: "'+Q.frame+'"'}
+  if(!msg){
+    cS.ok.push(cS.i);fx(true);cS.i++;cS.tries=0;cDrawTracker();
+    if(cS.i<CQ.length)setTimeout(function(){cSora(Q.recast+' '+CQ[cS.i].q)},500);
+    else setTimeout(function(){cSora(Q.recast);setTimeout(cMapAsk,900)},500);
+  }else{
+    fx(false);cS.tries++;
+    if(cS.tries>=2){
+      setTimeout(function(){
+        cSora(msg+' Let me help you. You can say: "'+Q.model+'"');
+        cS.ok.push(cS.i);cS.help.push(cS.i);cS.i++;cS.tries=0;cDrawTracker();
+        if(cS.i<CQ.length)setTimeout(function(){cSora(CQ[cS.i].q)},1500);else setTimeout(cMapAsk,1500);
+      },400);
+    }else setTimeout(function(){cSora(msg+' Try again!')},400);
+  }
+}
+$('#cSend').addEventListener('click',cSend);
+$('#cIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();cSend()}});
+$('#cHint').addEventListener('click',function(){if(!cS.started||cS.i>=CQ.length)return;cSora('Hint: '+CQ[cS.i].hint)});
+$('#avF').addEventListener('click',function(){
+  if(cS.started)return;
+  cS.started=true;$('#avF').setAttribute('aria-pressed','true');$('#cConvo').hidden=false;$('#cTap').hidden=true;
+  cLogs=[];cWords();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}cSora(GREET);setTimeout(cAsk,300);
+});
+['I bought a ... and a ...','The ... was the cheapest thing','The ... was the most expensive thing','Mine was ... than your ...','My ... was ... than your ...'].forEach(function(c){
+  var b=el('button','tlfchip',c);b.type='button';
+  b.addEventListener('click',function(){var i=$('#cIn');i.value=c;i.focus()});$('#cChips').appendChild(b);
+});
+/* last question: show Sora the way on the map */
+var SM_R={star:mmPrep({name:'Star Toys',path:'east',mark:[740,376]},66)};
+function soraImg(){var d=el('div');d.innerHTML=avatarSVG('sora');return d}
+var SMM=makeMM('sm',{avatar:soraImg,cls:'sora',step:66,
+  noTurn:'Sora cannot turn here. Walk to the crossroad first.',
+  wrongSide:'Hmm. Look where the red arrow points. Is the ⭐ on Sora\'s left or right?',
+  arriveText:function(R){return 'Sora stopped beside '+R.name+'. Now tell her: "It is on your left." or "It is on your right."'},
+  onArrive:function(R){smLine('We are here! Is '+R.name+' on my left or on my right?')},
+  onCorrect:function(R,side){
+    SMM.msg('Yes! '+R.name+' is on your '+side+'.','ok');
+    cS.mapDone=true;$('#smMoves').hidden=true;$('#smSide').hidden=true;
+    setTimeout(function(){cSora('Thank you! '+R.name+' is on my '+side+'. Now I can buy a gift there, too!');setTimeout(cFinish,1200)},900);
+  }});
+function smLine(t){$('#smQ').innerHTML='';var r=el('div','crow owner'),av=el('span','avt');av.innerHTML=avatarSVG('sora');r.appendChild(av);var bb=el('div','bub');bb.appendChild(el('span','nm','Sora'));bb.appendChild(document.createTextNode(t));r.appendChild(bb);$('#smQ').appendChild(r);if($('#cAuto').checked)say(t,true)}
+function cMapAsk(){
+  var k='star',R=SM_R[k];cS.mapShop=k;
+  cSora('One more question! My friend went to Star Toys, but I have never been there. Where is it? Please show me the way on the map.');
+  $('#smCard').hidden=false;SMM.start(R);
+  $('#smQ').innerHTML='';var q=el('div');q.innerHTML='<b>Last mission:</b> Take Sora from START to <b>'+R.name+'</b>. Press the buttons or tap 🎤 and say the way.';$('#smQ').appendChild(q);
+  SMM.msg('Sora walks on the red roads. She looks south at START.');
+  setTimeout(function(){$('#smCard').scrollIntoView({behavior:'smooth',block:'start'})},1400);
+}
+/* microphone for the map: say "Go straight. Turn right." or "It is on your left." */
+var smRec=null,smOn=false;
+function smMicMsg(t,bad){var m=$('#smMicMsg');m.textContent=t||'';m.className='micmsg'+(bad?' bad':'')}
+function smMicOff(){smOn=false;$('#smMic').classList.remove('on');$('#smMic').setAttribute('aria-pressed','false')}
+function smHeard(raw){
+  var t=raw.toLowerCase();if(SMM.isSolved())return;
+  if(SMM.isArrived()){
+    var m=t.match(/left|right/g);
+    if(!m){smMicMsg('I heard: "'+raw+'". Say: "It is on your left." or "It is on your right."',true);return}
+    if(!/on (your|the) (left|right)/.test(t)){smMicMsg('I heard: "'+raw+'". Say the full sentence: "It is on your '+m[m.length-1]+'."',true);return}
+    smMicMsg('I heard: "'+raw+'"');SMM.answer(m[m.length-1],true);return;
+  }
+  var re=/turn around|go back|around|go straight|straight|go ahead|forward|turn right|right|turn left|left/g,cmds=[],x;
+  while((x=re.exec(t))){var w=x[0];cmds.push(/around|back/.test(w)?'around':/right/.test(w)?'right':/left/.test(w)?'left':'straight')}
+  if(!cmds.length){smMicMsg('I heard: "'+raw+'". Say "Go straight", "Turn right", "Turn left" or "Turn around".',true);return}
+  smMicMsg('I heard: "'+raw+'"');
+  (function run(i){if(i>=cmds.length||SMM.isArrived())return;if(SMM.move(cmds[i],true))setTimeout(function(){run(i+1)},450)})(0);
+}
+window.__smHeard=smHeard;
+$('#smMic').addEventListener('click',function(){
+  if(!SR){smMicMsg('This browser cannot listen to your voice. Please use Chrome, or press the buttons.',true);return}
+  if(smOn){try{smRec.stop()}catch(e){}return}
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  var got=false;smRec=new SR();smRec.lang='en-US';smRec.interimResults=false;smRec.continuous=false;smRec.maxAlternatives=1;
+  smRec.onstart=function(){smOn=true;$('#smMic').classList.add('on');$('#smMic').setAttribute('aria-pressed','true');smMicMsg('🎤 Listening… Say the way in English.')};
+  smRec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;got=true;smHeard(t)};
+  smRec.onerror=function(e){var c=e&&e.error,M={'not-allowed':'The microphone is blocked. Allow the microphone for this page, then try again.','service-not-allowed':'The microphone is blocked on this browser. Please press the buttons.','no-speech':'I did not hear anything. Tap 🎤 and speak a little louder.','audio-capture':'I cannot find a microphone on this device.','network':'The voice service needs the internet. Check your connection, or press the buttons.','aborted':''};smMicOff();if(c!=='aborted')smMicMsg(M[c]||'The microphone did not work ('+c+'). Please press the buttons.',true)};
+  smRec.onend=function(){var was=smOn;smMicOff();if(was&&!got&&!$('#smMicMsg').classList.contains('bad'))smMicMsg('I did not hear anything. Tap 🎤 and try again.',true)};
+  try{smRec.start()}catch(err){smMicOff();smMicMsg('The microphone could not start. Please tap 🎤 again, or press the buttons.',true)}
+});
+/* microphone for the chat */
+var cRec=null,cListening=false,cGot=false;
+function cMicMsg(t,bad){var m=$('#cMicMsg');m.textContent=t||'';m.className='micmsg'+(bad?' bad':'')}
+function cMicOff(){cListening=false;$('#cMic').classList.remove('on');$('#cMic').setAttribute('aria-pressed','false')}
+$('#cMic').addEventListener('click',function(){
+  if(!SR){cMicMsg('This browser cannot listen to your voice. Please use Chrome, or type your answer.',true);return}
+  if(cListening){try{cRec.stop()}catch(e){}return}
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  cGot=false;cRec=new SR();cRec.lang='en-US';cRec.interimResults=true;cRec.continuous=false;cRec.maxAlternatives=1;
+  cRec.onstart=function(){cListening=true;$('#cMic').classList.add('on');$('#cMic').setAttribute('aria-pressed','true');cMicMsg('🎤 Listening… Speak in English now.')};
+  cRec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;cGot=true;$('#cIn').value=t;var fin=e.results[e.results.length-1].isFinal;cMicMsg(fin?'I heard: "'+t+'"':'🎤 '+t);if(fin&&t.trim())setTimeout(cSend,300)};
+  cRec.onerror=function(e){var c=e&&e.error,M={'not-allowed':'The microphone is blocked. Allow the microphone for this page, then try again.','service-not-allowed':'The microphone is blocked on this browser. Please type your answer.','no-speech':'I did not hear anything. Tap 🎤 and speak a little louder.','audio-capture':'I cannot find a microphone on this device.','network':'The voice service needs the internet. Check your connection, or type your answer.','aborted':''};cMicOff();if(c!=='aborted')cMicMsg(M[c]||'The microphone did not work ('+c+'). Please type your answer.',true)};
+  cRec.onend=function(){var was=cListening;cMicOff();if(was&&!cGot&&!$('#cMicMsg').classList.contains('bad'))cMicMsg('I did not hear anything. Tap 🎤 and try again.',true)};
+  try{cRec.start()}catch(err){cMicOff();cMicMsg('The microphone could not start. Please tap 🎤 again, or type your answer.',true)}
+});
+cDrawTracker();
+
+mmShow();
+renderPW();
+renderHome();
+if(window.speechSynthesis)speechSynthesis.getVoices();
+})();
+</script>
+</body>
+</html>
