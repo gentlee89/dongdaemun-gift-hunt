@@ -318,7 +318,21 @@
   .send { display:flex; gap:8px; }
   .send input { flex:1; }
   .mic { width:46px; border:2px solid var(--brand); background:transparent; color:var(--brand); border-radius:10px; cursor:pointer; font-size:20px; }
-  .mic.on { background:var(--bad); border-color:var(--bad); color:#fff; }
+  .mic { position:relative; background:linear-gradient(135deg,#ffb347,#e07b00) !important; color:#fff !important; border-color:#e07b00 !important; animation:micglow 2s ease-in-out infinite; }
+  .mic.on { background:linear-gradient(135deg,#ff5f6d,#d0452f) !important; border-color:#d0452f !important; animation:none; }
+  .mic.on::before, .mic.on::after { content:''; position:absolute; inset:-3px; border-radius:12px; border:3px solid #ff5f6d; animation:micring 1.3s ease-out infinite; pointer-events:none; }
+  .mic.on::after { animation-delay:.65s; }
+  .mic.call { animation:micglow .7s ease-in-out infinite; }
+  @keyframes micglow { 0%,100%{ box-shadow:0 0 0 0 rgba(255,179,71,.0), 0 0 6px rgba(224,123,0,.4); } 50%{ box-shadow:0 0 0 6px rgba(255,179,71,.35), 0 0 16px rgba(224,123,0,.7); } }
+  @keyframes micring { 0%{ transform:scale(1); opacity:.9; } 100%{ transform:scale(1.6); opacity:0; } }
+  .vu { display:flex; align-items:center; gap:8px; margin:6px 0 0; font-size:13px; font-weight:700; color:#b45f00; }
+  .vu .vubar { flex:1; height:12px; border-radius:99px; background:#f1e6d0; overflow:hidden; box-shadow:inset 0 1px 2px rgba(0,0,0,.15); }
+  .vu .vubar i { display:block; height:100%; width:4%; border-radius:99px; background:linear-gradient(90deg,#2e9b57,#ffd23f 60%,#d0452f); transition:width .06s linear; }
+  .vu.fake .vubar i { width:60% !important; animation:vufake .5s ease-in-out infinite alternate; transform-origin:left; }
+  @keyframes vufake { from{ transform:scaleX(.15) } to{ transform:scaleX(1) } }
+  .nudge { margin:8px 0 0; padding:8px 12px; border-radius:12px; background:linear-gradient(135deg,#fff3c4,#ffe08a); border:2px solid #e07b00; font-weight:800; color:#7a4300; font-size:15px; }
+  .nudge.show { animation:nudgein .5s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes nudgein { from{ transform:translateY(8px) scale(.9); opacity:0 } to{ transform:none; opacity:1 } }
   .micmsg { font-size:14px; margin:6px 0 0; color:var(--muted); min-height:1px; } .micmsg.bad { color:var(--red); font-weight:700; }
   .notes { margin-top:18px; } .notes small { font-weight:400; color:var(--muted); } .notes textarea { width:100%; min-height:200px; padding:14px 14px; line-height:1.9; font-size:17px; border:2px solid var(--line); border-radius:12px; background:#fffdf2; resize:vertical; box-sizing:border-box; } .notes label { font-weight:700; color:var(--teal); display:block; margin-bottom:4px; }
   /* decide */
@@ -540,7 +554,10 @@ window.addEventListener('error',function(e){
           <button class="btn brand" id="sendBtn">Send</button>
         </div>
         <div class="micmsg" id="micMsg" aria-live="polite"></div>
+        <div class="vu" id="vuT" hidden><span>🔊 Your voice</span><div class="vubar"><i></i></div></div>
+        <div class="nudge" id="nudgeT" hidden></div>
         <label class="autor"><input type="checkbox" id="autoRead" checked> Read the owner's answers aloud</label>
+        <label class="autor"><input type="checkbox" id="autoMic" checked> Turn on the mic after the owner speaks</label>
         <div id="talkPlayer"></div>
       </div>
       <div class="notes"><label>✏️ My notes <small id="nNote">— the prices and the way you hear are written here for you. You can also write or draw on it yourself with the pen.</small></label>
@@ -635,7 +652,10 @@ window.addEventListener('error',function(e){
           <button class="btn brand" id="cSend">Send</button>
         </div>
         <div class="micmsg" id="cMicMsg" aria-live="polite"></div>
+        <div class="vu" id="vuC" hidden><span>🔊 Your voice</span><div class="vubar"><i></i></div></div>
+        <div class="nudge" id="nudgeC" hidden></div>
         <label class="autor"><input type="checkbox" id="cAuto" checked> Read Sora's answers aloud</label>
+        <label class="autor"><input type="checkbox" id="cAutoMic" checked> Turn on the mic after Sora speaks</label>
       </div>
     </div>
     <div class="card" id="notesChat"></div>
@@ -656,6 +676,7 @@ window.addEventListener('error',function(e){
       </div>
       <div class="smmic"><button class="mic" id="smMic" type="button" aria-label="Speak" aria-pressed="false">🎤</button><span>Tap 🎤 and say the way. <small>e.g. "Go straight. Turn right." / "It is on your left."</small></span></div>
       <div class="micmsg" id="smMicMsg" aria-live="polite"></div>
+      <div class="vu" id="vuM" hidden><span>🔊 Your voice</span><div class="vubar"><i></i></div></div>
       <div class="row"><button class="small-btn" id="smReset" type="button">↺ Back to START</button></div>
       <div class="msg" id="smMsg" aria-live="polite"></div>
     </div>
@@ -663,6 +684,7 @@ window.addEventListener('error',function(e){
       <h3>🎉 Great talk!</h3>
       <p style="margin:8px 0 12px">You answered Sora's questions and showed her the way. You can talk about prices and places in English!</p>
       <p style="margin:0 0 12px;font-weight:700">🏆 Dongdaemun Gift Hunt complete!</p>
+      <p id="cVoice" style="margin:0 0 12px"></p>
       <button class="btn brand" id="copyBtn" type="button">Copy my report</button> <span id="copyMsg" style="margin-left:10px;font-weight:700"></span>
       <div class="row" style="margin-top:14px"><button class="btn brand" data-go="0" type="button">🏠 Back to Home</button></div>
     </div>
@@ -1408,9 +1430,11 @@ function drawLog(){
   box.scrollTop=box.scrollHeight;
 }
 var talkP=null;
-function talkPlayMsg(m){if(!talkP){talkP=makePlayer($('#talkPlayer'));talkP.nobar=true;talkP.onstate=function(st){if(talkP.cur&&talkP.cur._ctl)talkP.cur._ctl(st)}}
+function talkAutoMicGo(){if($('#autoMic').checked&&!listening&&SR&&!$('#p3').hidden)setTimeout(function(){if(!listening)$('#micBtn').click()},250)}
+function talkPlayMsg(m,auto){if(!talkP){talkP=makePlayer($('#talkPlayer'));talkP.nobar=true;talkP.onstate=function(st){if(talkP.cur&&talkP.cur._ctl)talkP.cur._ctl(st)};talkP.onfinish=function(){if(talkP.autoMic)talkAutoMicGo()}}
+  talkP.autoMic=!!auto;
   if(talkP.cur&&talkP.cur!==m){var o=talkP.cur;talkP.stop(true);if(o._ctl)o._ctl('idle')}talkP.cur=m;talkP.play(m._S)}
-function talkSpeakLast(){var l=logs[cur];for(var i=l.length-1;i>=0;i--)if(l[i].who==='owner'&&l[i]._S){talkPlayMsg(l[i]);return}}
+function talkSpeakLast(){var l=logs[cur];for(var i=l.length-1;i>=0;i--)if(l[i].who==='owner'&&l[i]._S){talkPlayMsg(l[i],true);return}}
 function lastOwner(){var l=logs[cur];for(var i=l.length-1;i>=0;i--)if(l[i].who==='owner')return l[i].text;return ''}
 function putWord(w){
   var i=$('#chatIn'),v=i.value;
@@ -1446,13 +1470,14 @@ function switchShop(k){
   $('#talkWith').textContent=SHOPS[k].owner;
   drawLog();drawWords();
   if(talkP)talkP.stop(true);
-  if($('#autoRead').checked)talkSpeakLast();
+  if($('#autoRead').checked)talkSpeakLast();else talkAutoMicGo();
 }
 $('#avH').addEventListener('click',function(){switchShop('happy')});
 $('#avS').addEventListener('click',function(){switchShop('star')});
 function send(){
-  var inp=$('#chatIn'),txt=inp.value.trim();if(!txt||!cur)return;
-  if(rec&&listening){try{rec.stop()}catch(e){}}
+  var inp=$('#chatIn'),txt=inp.value.trim();if(!txt||!cur){fromMic=false;return}
+  if(fromMic)VOICE.talk++;else{VOICE.talkTyped++;setTimeout(function(){nudge('nudgeT','micBtn')},400)}fromMic=false;
+  if(rec&&listening){try{rec.abort()}catch(e){}}
   var k=cur;inp.value='';
   logs[k].push({who:'me',text:txt});asked[k]++;
   var a=reply(k,txt);logs[k].push({who:'owner',text:a});drawLog();
@@ -1466,23 +1491,46 @@ function send(){
   }
   if(a.indexOf('Start at the north entrance')===0){T[k].dir=true;heardDir[k]=a;drawHeard();drawNotes()}
   drawTracker();
-  if($('#autoRead').checked)talkSpeakLast();
+  if($('#autoRead').checked)talkSpeakLast();else talkAutoMicGo();
 }
 $('#sendBtn').addEventListener('click',send);
+$('#chatIn').addEventListener('keydown',function(e){if(listening&&e.key.length===1){try{rec.abort()}catch(x){}}});
+$('#chips').addEventListener('pointerdown',function(){if(listening){try{rec.abort()}catch(x){}}});$('#words').addEventListener('pointerdown',function(){if(listening){try{rec.abort()}catch(x){}}});
 $('#chatIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();send()}});
 /* microphone: browser speech recognition (Chrome / Edge / Android Chrome / Safari). Shows a clear message when it cannot start. */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false,micGot=false;
 if(!SR)document.body.classList.add('nomic');
+/* live voice meter (real level from the microphone; animated only on Android, where two mic users can clash) */
+var VU={st:null,ac:null,raf:0,el:null},IS_ANDROID=/Android/i.test(navigator.userAgent);
+function vuStart(id){
+  vuStop();var box=$('#'+id);if(!box)return;VU.el=box;box.hidden=false;var bar=box.querySelector('i');bar.style.width='4%';
+  if(IS_ANDROID||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){box.classList.add('fake');return}
+  box.classList.remove('fake');
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(function(st){
+    if(VU.el!==box){st.getTracks().forEach(function(t){t.stop()});return}
+    VU.st=st;var A=window.AudioContext||window.webkitAudioContext;VU.ac=new A();var an=VU.ac.createAnalyser();an.fftSize=1024;VU.ac.createMediaStreamSource(st).connect(an);
+    var buf=new Uint8Array(an.fftSize),lv=0;
+    (function loop(){an.getByteTimeDomainData(buf);var sum=0;for(var i=0;i<buf.length;i++){var v=(buf[i]-128)/128;sum+=v*v}
+      var rms=Math.sqrt(sum/buf.length);lv=Math.max(rms*420,lv*.85);bar.style.width=Math.max(4,Math.min(100,lv))+'%';VU.raf=requestAnimationFrame(loop)})();
+  },function(){box.classList.add('fake')});
+}
+function vuStop(){if(VU.raf)cancelAnimationFrame(VU.raf);VU.raf=0;if(VU.st)VU.st.getTracks().forEach(function(t){t.stop()});VU.st=null;if(VU.ac){try{VU.ac.close()}catch(e){}}VU.ac=null;if(VU.el){VU.el.hidden=true;VU.el.classList.remove('fake')}VU.el=null}
+/* count spoken vs typed answers, and invite students to speak */
+var VOICE={talk:0,chat:0,map:0,talkTyped:0,chatTyped:0},fromMic=false;
+var NUDGES=['🎤 Nice! Now try saying it out loud. Tap the mic and speak!','🎤 You can do it! Next time, say it with your voice.','🎤 Speaking is the best practice. Try the mic next time!'];
+function nudge(id,micId){var n=$('#'+id);n.textContent=NUDGES[Math.floor(Math.random()*NUDGES.length)];n.hidden=false;n.classList.remove('show');void n.offsetWidth;n.classList.add('show');
+  var mb=$('#'+micId);mb.classList.add('call');clearTimeout(n._t);n._t=setTimeout(function(){n.hidden=true;mb.classList.remove('call')},5000)}
+window.voiceReport=function(){return 'Spoken answers with the mic: '+(VOICE.talk+VOICE.chat)+' (Talk '+VOICE.talk+', Chat '+VOICE.chat+')'+(VOICE.map?' + map directions by voice: '+VOICE.map:'')+'\nTyped answers: '+(VOICE.talkTyped+VOICE.chatTyped)};
 function micMsg(t,bad){var m=$('#micMsg');m.textContent=t||'';m.className='micmsg'+(bad?' bad':'')}
-function micOff(){listening=false;$('#micBtn').classList.remove('on');$('#micBtn').setAttribute('aria-pressed','false')}
+function micOff(){if(VU.el&&VU.el.id==='vuT')vuStop();listening=false;$('#micBtn').classList.remove('on');$('#micBtn').setAttribute('aria-pressed','false')}
 $('#micBtn').addEventListener('click',function(){
   if(!SR){micMsg('This browser cannot listen to your voice. Please use Chrome, or type your question.',true);return}
   if(listening){try{rec.stop()}catch(e){}return}
   try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
   micGot=false;
   rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-  rec.onstart=function(){listening=true;$('#micBtn').classList.add('on');$('#micBtn').setAttribute('aria-pressed','true');micMsg('🎤 Listening… Speak in English now.')};
-  rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;micGot=true;$('#chatIn').value=t;var fin=e.results[e.results.length-1].isFinal;micMsg(fin?'I heard: "'+t+'"':'🎤 '+t);if(fin&&t.trim())setTimeout(send,300)};
+  rec.onstart=function(){vuStart('vuT');listening=true;$('#micBtn').classList.add('on');$('#micBtn').setAttribute('aria-pressed','true');micMsg('🎤 Listening… Speak in English now.')};
+  rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;micGot=true;$('#chatIn').value=t;var fin=e.results[e.results.length-1].isFinal;micMsg(fin?'I heard: "'+t+'"':'🎤 '+t);if(fin&&t.trim())setTimeout(function(){fromMic=true;send()},300)};
   rec.onerror=function(e){
     var c=e&&e.error,M={'not-allowed':'The microphone is blocked. Allow the microphone for this page (tap the lock icon near the web address), then try again. If you are in a preview window, open the page in its own tab.','service-not-allowed':'The microphone is blocked on this browser. Please type your question.','no-speech':'I did not hear anything. Tap 🎤 and speak a little louder.','audio-capture':'I cannot find a microphone on this device.','network':'The voice service needs the internet. Check your connection, or type your question.','aborted':''};
     micOff();if(c!=='aborted')micMsg(M[c]||'The microphone did not work ('+c+'). Please type your question.',true)};
@@ -1651,7 +1699,7 @@ $('#cardChk').addEventListener('click',function(){
 });
 $('#copyBtn').addEventListener('click',function(){
   var m=$('#copyMsg');
-  var full=(report||'Dongdaemun Gift Hunt')+(window.chatReport?'\n'+window.chatReport():'');
+  var full=(report||'Dongdaemun Gift Hunt')+(window.chatReport?'\n'+window.chatReport():'')+(window.voiceReport?'\n'+window.voiceReport():'');
   try{navigator.clipboard.writeText(full).then(function(){m.textContent='Copied!'},function(){m.textContent='Select and copy the text.'})}catch(e){m.textContent='Select and copy the text.'}
 });
 upd();
@@ -1950,7 +1998,7 @@ function cDrawLog(){
       m._ctl=function(st){sp.hidden=st==='paused';pl.hidden=so.hidden=st!=='paused';sp.textContent=st==='playing'?'⏸':'🔊';sp.setAttribute('aria-label',st==='playing'?'Pause':'Listen');sp.classList.toggle('on',st==='playing')};
       sp.addEventListener('click',function(){if(cP&&cP.cur===m&&cP.playing)cP.stop(false);else{cQ=[];cPlayMsg(m)}});
       pl.addEventListener('click',function(){if(cP&&cP.cur===m)cP.resume();else cPlayMsg(m)});
-      so.addEventListener('click',function(){if(cP){cP.stop(true);var n=cQ.shift();if(n)setTimeout(function(){cPlayMsg(n)},250)}});
+      so.addEventListener('click',function(){if(cP){cP.stop(true);var n=cQ.shift();if(n)setTimeout(function(){cPlayMsg(n,true)},250)}});
     }else bb.textContent=m.text;
     r.appendChild(bb);b.appendChild(r);
   });
@@ -1982,23 +2030,27 @@ function cPut(word){
   i.focus();
 }
 var cP=null,cQ=[];
-function cPlayMsg(m){
-  if(!cP){cP=makePlayer($('#talkPlayer'));cP.nobar=true;cP.onstate=function(st){cP.st=st;if(cP.cur&&cP.cur._ctl)cP.cur._ctl(st)};cP.onfinish=function(){var n=cQ.shift();if(n)setTimeout(function(){cPlayMsg(n)},250)}}
+function cAutoMicGo(){if($('#cAutoMic').checked&&SR&&!cListening&&cS.started&&cS.i<CQ.length&&!$('#p5').hidden)setTimeout(function(){if(!cListening&&!(cP&&cP.playing))$('#cMic').click()},250)}
+function cPlayMsg(m,auto){
+  if(!cP){cP=makePlayer($('#talkPlayer'));cP.nobar=true;cP.onstate=function(st){cP.st=st;if(cP.cur&&cP.cur._ctl)cP.cur._ctl(st)};cP.onfinish=function(){var n=cQ.shift();if(n)setTimeout(function(){cPlayMsg(n,true)},250);else if(cP.autoMic)cAutoMicGo()}}
+  cP.autoMic=!!auto;
   if(cP.cur&&cP.cur!==m){var o=cP.cur;cP.stop(true);if(o._ctl)o._ctl('idle')}
   cP.cur=m;if(m._S)m._S.forEach(function(x){x.scroll=false});cP.play(m._S);
 }
 function cSora(text){var m={who:'owner',text:text};cLogs.push(m);cDrawLog();
-  if($('#cAuto').checked){if(cP&&(cP.playing||cP.st==='paused'))cQ.push(m);else cPlayMsg(m)}}
+  if($('#cAuto').checked){if(cP&&(cP.playing||cP.st==='paused'))cQ.push(m);else cPlayMsg(m,true)}else{clearTimeout(cSora._t);cSora._t=setTimeout(cAutoMicGo,700)}}
 function cAsk(){cSora(CQ[cS.i].q)}
 window.chatReport=function(){return 'Chat with Sora: '+(cS.ok.length+(cS.mapDone?1:0))+' of '+(CQ.length+1)+' questions'+(cS.help.length?' ('+cS.help.length+' with help)':'')+(cS.mapDone?', showed Sora the way to Star Toys':'')};
 function cFinish(){
   cSora('You did a great job! Thank you for telling me. See you at the party!');
   cDrawTracker();
+  var tv=VOICE.talk+VOICE.chat;$('#cVoice').innerHTML='🎤 You answered <b>'+tv+'</b> time'+(tv===1?'':'s')+' with your voice'+(VOICE.talkTyped+VOICE.chatTyped?' and <b>'+(VOICE.talkTyped+VOICE.chatTyped)+'</b> time'+((VOICE.talkTyped+VOICE.chatTyped)===1?'':'s')+' by typing.':'.')+(tv>=5?' Super speaker! 🌟':' Try speaking more next time!');
   if(!done[5]){mark(5);$('#cWin').hidden=false;setTimeout(function(){$('#cWin').scrollIntoView({behavior:'smooth',block:'center'})},1200)}
 }
 function cSend(){
-  var inp=$('#cIn'),txt=inp.value.trim();if(!txt||!cS.started||cS.i>=CQ.length)return;
-  if(cRec&&cListening){try{cRec.stop()}catch(e){}}
+  var inp=$('#cIn'),txt=inp.value.trim();if(!txt||!cS.started||cS.i>=CQ.length){fromMic=false;return}
+  if(fromMic)VOICE.chat++;else{VOICE.chatTyped++;setTimeout(function(){nudge('nudgeC','cMic')},400)}fromMic=false;
+  if(cRec&&cListening){try{cRec.abort()}catch(e){}}
   inp.value='';cLogs.push({who:'me',text:txt});cDrawLog();
   var Q=CQ[cS.i],t=' '+txt.toLowerCase().replace(/[^a-z0-9' ,]/g,' ').replace(/\s+/g,' ')+' ',msg=Q.check(t);
   if(!msg){var okg=cGram(Q,txt);if(okg&&Q.extra)okg=Q.extra(cNorm(txt).join(' '));if(!okg)msg='Almost! Check the word order and make a full sentence. Like this: "'+Q.frame+'"'}
@@ -2018,6 +2070,8 @@ function cSend(){
   }
 }
 $('#cSend').addEventListener('click',cSend);
+$('#cIn').addEventListener('keydown',function(e){if(cListening&&e.key.length===1){try{cRec.abort()}catch(x){}}});
+['#cChips','#cWords'].forEach(function(q){$(q).addEventListener('pointerdown',function(){if(cListening){try{cRec.abort()}catch(x){}}})});
 $('#cIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();cSend()}});
 $('#cHint').addEventListener('click',function(){if(!cS.started||cS.i>=CQ.length)return;cSora('Hint: '+CQ[cS.i].hint)});
 $('#avF').addEventListener('click',function(){
@@ -2054,7 +2108,7 @@ function cMapAsk(){
 /* microphone for the map: say "Go straight. Turn right." or "It is on your left." */
 var smRec=null,smOn=false;
 function smMicMsg(t,bad){var m=$('#smMicMsg');m.textContent=t||'';m.className='micmsg'+(bad?' bad':'')}
-function smMicOff(){smOn=false;$('#smMic').classList.remove('on');$('#smMic').setAttribute('aria-pressed','false')}
+function smMicOff(){if(VU.el&&VU.el.id==='vuM')vuStop();smOn=false;$('#smMic').classList.remove('on');$('#smMic').setAttribute('aria-pressed','false')}
 function smHeard(raw){
   var t=raw.toLowerCase();if(SMM.isSolved())return;
   if(SMM.isArrived()){
@@ -2066,7 +2120,7 @@ function smHeard(raw){
   var re=/turn around|go back|around|go straight|straight|go ahead|forward|turn right|right|turn left|left/g,cmds=[],x;
   while((x=re.exec(t))){var w=x[0];cmds.push(/around|back/.test(w)?'around':/right/.test(w)?'right':/left/.test(w)?'left':'straight')}
   if(!cmds.length){smMicMsg('I heard: "'+raw+'". Say "Go straight", "Turn right", "Turn left" or "Turn around".',true);return}
-  smMicMsg('I heard: "'+raw+'"');
+  smMicMsg('I heard: "'+raw+'"');VOICE.map++;
   (function run(i){if(i>=cmds.length||SMM.isArrived())return;if(SMM.move(cmds[i],true))setTimeout(function(){run(i+1)},450)})(0);
 }
 window.__smHeard=smHeard;
@@ -2075,7 +2129,7 @@ $('#smMic').addEventListener('click',function(){
   if(smOn){try{smRec.stop()}catch(e){}return}
   try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
   var got=false;smRec=new SR();smRec.lang='en-US';smRec.interimResults=false;smRec.continuous=false;smRec.maxAlternatives=1;
-  smRec.onstart=function(){smOn=true;$('#smMic').classList.add('on');$('#smMic').setAttribute('aria-pressed','true');smMicMsg('🎤 Listening… Say the way in English.')};
+  smRec.onstart=function(){vuStart('vuM');smOn=true;$('#smMic').classList.add('on');$('#smMic').setAttribute('aria-pressed','true');smMicMsg('🎤 Listening… Say the way in English.')};
   smRec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;got=true;smHeard(t)};
   smRec.onerror=function(e){var c=e&&e.error,M={'not-allowed':'The microphone is blocked. Allow the microphone for this page, then try again.','service-not-allowed':'The microphone is blocked on this browser. Please press the buttons.','no-speech':'I did not hear anything. Tap 🎤 and speak a little louder.','audio-capture':'I cannot find a microphone on this device.','network':'The voice service needs the internet. Check your connection, or press the buttons.','aborted':''};smMicOff();if(c!=='aborted')smMicMsg(M[c]||'The microphone did not work ('+c+'). Please press the buttons.',true)};
   smRec.onend=function(){var was=smOn;smMicOff();if(was&&!got&&!$('#smMicMsg').classList.contains('bad'))smMicMsg('I did not hear anything. Tap 🎤 and try again.',true)};
@@ -2084,14 +2138,14 @@ $('#smMic').addEventListener('click',function(){
 /* microphone for the chat */
 var cRec=null,cListening=false,cGot=false;
 function cMicMsg(t,bad){var m=$('#cMicMsg');m.textContent=t||'';m.className='micmsg'+(bad?' bad':'')}
-function cMicOff(){cListening=false;$('#cMic').classList.remove('on');$('#cMic').setAttribute('aria-pressed','false')}
+function cMicOff(){if(VU.el&&VU.el.id==='vuC')vuStop();cListening=false;$('#cMic').classList.remove('on');$('#cMic').setAttribute('aria-pressed','false')}
 $('#cMic').addEventListener('click',function(){
   if(!SR){cMicMsg('This browser cannot listen to your voice. Please use Chrome, or type your answer.',true);return}
   if(cListening){try{cRec.stop()}catch(e){}return}
   try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
   cGot=false;cRec=new SR();cRec.lang='en-US';cRec.interimResults=true;cRec.continuous=false;cRec.maxAlternatives=1;
-  cRec.onstart=function(){cListening=true;$('#cMic').classList.add('on');$('#cMic').setAttribute('aria-pressed','true');cMicMsg('🎤 Listening… Speak in English now.')};
-  cRec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;cGot=true;$('#cIn').value=t;var fin=e.results[e.results.length-1].isFinal;cMicMsg(fin?'I heard: "'+t+'"':'🎤 '+t);if(fin&&t.trim())setTimeout(cSend,300)};
+  cRec.onstart=function(){vuStart('vuC');cListening=true;$('#cMic').classList.add('on');$('#cMic').setAttribute('aria-pressed','true');cMicMsg('🎤 Listening… Speak in English now.')};
+  cRec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;cGot=true;$('#cIn').value=t;var fin=e.results[e.results.length-1].isFinal;cMicMsg(fin?'I heard: "'+t+'"':'🎤 '+t);if(fin&&t.trim())setTimeout(function(){fromMic=true;cSend()},300)};
   cRec.onerror=function(e){var c=e&&e.error,M={'not-allowed':'The microphone is blocked. Allow the microphone for this page, then try again.','service-not-allowed':'The microphone is blocked on this browser. Please type your answer.','no-speech':'I did not hear anything. Tap 🎤 and speak a little louder.','audio-capture':'I cannot find a microphone on this device.','network':'The voice service needs the internet. Check your connection, or type your answer.','aborted':''};cMicOff();if(c!=='aborted')cMicMsg(M[c]||'The microphone did not work ('+c+'). Please type your answer.',true)};
   cRec.onend=function(){var was=cListening;cMicOff();if(was&&!cGot&&!$('#cMicMsg').classList.contains('bad'))cMicMsg('I did not hear anything. Tap 🎤 and try again.',true)};
   try{cRec.start()}catch(err){cMicOff();cMicMsg('The microphone could not start. Please tap 🎤 again, or type your answer.',true)}
